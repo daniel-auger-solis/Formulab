@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FormuLab</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#f4f4f2;
+  --panel:#ffffff;
+  --panel-bd:#e0deda;
+  --tx:#1a1a18;
+  --tx2:#64645f;
+  --tx3:#a8a8a2;
+  --ac:#3535a8;
+  --acl:#ebebff;
+  --ac2:#2828a0;
+  --section-bg:#f0f0ff;
+  --section-bd:#b0b0ee;
+  --label-bg:#ffffff;
+  --label-bd:#d0d0cc;
+  --label-hover:#f8f8ff;
+  --drag-over:#dde4ff;
+  --r:8px;
+  --fs:'Segoe UI',system-ui,sans-serif;
+  --fm:'Fira Code','Consolas',monospace;
+  --menubar:#1a1a6e;
+  --menubar-tx:#ffffff;
+  --bg2:#f5f5f3;--bg3:#eceae6;
+  --bd:rgba(0,0,0,0.10);--bd2:rgba(0,0,0,0.18);
+  --rl:14px;
+  --slot:#dde4ff;--slot-bd:#7788dd;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#18181b;--panel:#202023;--panel-bd:#333338;
+  --tx:#f0f0ec;--tx2:#9a9a96;--tx3:#5a5a56;
+  --ac:#7878e0;--acl:#1c1c3c;--ac2:#9090ee;
+  --section-bg:#1c1c3a;--section-bd:#4444aa;
+  --label-bg:#28282c;--label-bd:#3a3a42;--label-hover:#2a2a44;
+  --drag-over:#1a2550;--menubar:#0e0e50;--menubar-tx:#e8e8ff;
+  --bg2:#202023;--bg3:#28282c;
+  --bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.16);
+  --slot:#1a2550;--slot-bd:#4455bb;
+}}
+
+body{font-family:var(--fs);background:var(--bg);color:var(--tx);height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+/* ── MENUBAR ─────────────────────────────────────────── */
+.menubar{
+  background:var(--menubar);
+  color:var(--menubar-tx);
+  display:flex;align-items:center;
+  height:40px;padding:0 10px;flex-shrink:0;gap:2px;
+  user-select:none;z-index:100;position:relative;
+}
+
+/* Brand / Logo */
+.menubar-brand{
+  display:flex;align-items:center;gap:7px;
+  padding:0 12px 0 4px;margin-right:6px;
+  border-right:1px solid rgba(255,255,255,.15);
+}
+.brand-icon{
+  width:26px;height:26px;
+  background:linear-gradient(135deg,#7b7bff 0%,#3535a8 60%,#1a1a6e 100%);
+  border-radius:7px;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 1px 6px rgba(0,0,0,.3);
+  flex-shrink:0;
+}
+.brand-icon svg{width:16px;height:16px;}
+.brand-name{
+  display:flex;flex-direction:column;line-height:1;
+}
+.brand-name-main{
+  font-size:15px;font-weight:800;letter-spacing:-.3px;
+  background:linear-gradient(90deg,#ffffff 0%,#b8b8ff 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  font-style:italic;
+}
+.brand-name-sub{
+  font-size:8.5px;font-weight:500;letter-spacing:.18em;
+  text-transform:uppercase;color:rgba(255,255,255,.45);
+  margin-top:1px;
+}
+
+.menu-item{position:relative;}
+.menu-btn{
+  background:none;border:none;color:var(--menubar-tx);
+  font-family:var(--fs);font-size:13px;padding:5px 10px;
+  border-radius:5px;cursor:pointer;transition:background .12s;opacity:.85;
+}
+.menu-btn:hover,.menu-btn.open{background:rgba(255,255,255,.15);opacity:1;}
+.menu-dropdown{
+  display:none;position:absolute;top:calc(100% + 4px);left:0;
+  background:var(--panel);border:1px solid var(--panel-bd);
+  border-radius:var(--r);box-shadow:0 4px 20px rgba(0,0,0,.18);
+  min-width:160px;z-index:200;overflow:hidden;padding:4px 0;
+}
+.menu-dropdown.open{display:block;}
+.menu-dd-item{
+  display:flex;align-items:center;gap:8px;padding:8px 14px;
+  font-size:13px;color:var(--tx);cursor:pointer;transition:background .1s;
+}
+.menu-dd-item:hover{background:var(--acl);}
+.menu-dd-item i{font-size:15px;color:var(--tx2);}
+.menu-about-btn{
+  background:none;border:none;color:var(--menubar-tx);
+  font-family:var(--fs);font-size:13px;padding:5px 10px;
+  border-radius:5px;cursor:pointer;margin-left:auto;
+  transition:background .12s;opacity:.7;
+}
+.menu-about-btn:hover{background:rgba(255,255,255,.15);opacity:1;}
+
+/* ── MAIN LAYOUT ───────────────────────────────────────── */
+.main{display:flex;flex:1;overflow:hidden;min-height:0;}
+
+/* ── SIDEBAR ───────────────────────────────────────────── */
+.sidebar{
+  width:420px;min-width:200px;max-width:600px;
+  background:var(--panel);border-right:1px solid var(--panel-bd);
+  display:flex;flex-direction:column;overflow:hidden;flex-shrink:0;
+}
+.sidebar-header{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 12px 9px;border-bottom:1px solid var(--panel-bd);flex-shrink:0;
+}
+.sidebar-header-title{font-size:11px;font-weight:700;color:var(--tx3);letter-spacing:.09em;text-transform:uppercase;flex:1;}
+.sidebar-add-btns{display:flex;gap:4px;}
+.icon-btn{
+  background:none;border:1px solid var(--panel-bd);border-radius:6px;
+  color:var(--tx2);font-size:12px;padding:4px 8px;cursor:pointer;
+  display:flex;align-items:center;gap:3px;transition:background .1s,border-color .1s,color .1s;
+  font-family:var(--fs);white-space:nowrap;
+}
+.icon-btn:hover{background:var(--acl);border-color:var(--ac);color:var(--ac);}
+.icon-btn i{font-size:13px;}
+
+.list-area{
+  flex:1;overflow-y:auto;padding:6px 0 24px;
+  scrollbar-width:thin;scrollbar-color:var(--panel-bd) transparent;
+}
+.list-area::-webkit-scrollbar{width:4px;}
+.list-area::-webkit-scrollbar-thumb{background:var(--panel-bd);border-radius:4px;}
+
+/* ── SECTION ───────────────────────────────────────────── */
+.section-wrapper{margin:4px 7px 3px;}
+.section-header{
+  display:flex;align-items:center;gap:5px;
+  padding:5px 7px 5px 9px;
+  background:var(--section-bg);border:1px solid var(--section-bd);
+  border-radius:7px 7px 0 0;cursor:grab;user-select:none;
+}
+.section-header:active{cursor:grabbing;}
+.section-drag-handle{color:var(--section-bd);font-size:13px;flex-shrink:0;}
+.section-name{flex:1;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ac);}
+.section-name-input{
+  flex:1;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--ac);background:transparent;border:none;outline:none;font-family:var(--fs);width:100%;
+}
+.section-actions{display:flex;gap:1px;}
+.sec-btn{
+  background:none;border:none;color:var(--section-bd);cursor:pointer;
+  padding:2px 4px;border-radius:4px;font-size:12px;transition:color .1s,background .1s;
+}
+.sec-btn:hover{color:var(--ac);background:var(--acl);}
+.section-body{
+  border:1px solid var(--section-bd);border-top:none;
+  border-radius:0 0 7px 7px;padding:4px;
+  display:flex;flex-direction:column;gap:3px;
+  min-height:16px;
+}
+.section-body.drag-over{background:var(--drag-over);border-color:var(--ac);}
+/* Ghost placeholder during drag — fixed height so section doesn't stretch */
+.drag-ghost{
+  height:44px;border-radius:6px;
+  border:2px dashed var(--ac);background:var(--acl);
+  opacity:.5;pointer-events:none;flex-shrink:0;
+}
+
+/* ── LABEL ─────────────────────────────────────────────── */
+.label-item{
+  display:flex;flex-direction:column;
+  background:var(--label-bg);border:1.5px solid var(--label-bd);
+  border-radius:6px;cursor:grab;user-select:none;
+  transition:border-color .12s,box-shadow .12s;
+  overflow:hidden;flex-shrink:0;
+}
+.label-item:active{cursor:grabbing;}
+.label-item:hover{border-color:var(--ac);box-shadow:0 1px 6px rgba(53,53,168,.1);}
+.label-item.dragging{opacity:0;pointer-events:none;}/* hide original — show ghost */
+
+/* Color accent strip on left */
+.label-item::before{
+  content:'';display:block;height:3px;width:100%;flex-shrink:0;
+  background:var(--lbl-color,#3535a8);
+  opacity:.7;
+}
+
+.label-top{
+  display:flex;align-items:center;gap:5px;
+  padding:4px 7px 3px;border-bottom:1px solid var(--panel-bd);
+}
+.label-name-text{
+  flex:1;font-size:10.5px;font-weight:600;letter-spacing:.04em;
+  color:var(--tx2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  cursor:text;
+}
+.label-name-text.empty{color:var(--tx3);font-style:italic;}
+.label-name-input{
+  flex:1;font-size:10.5px;font-weight:600;letter-spacing:.04em;
+  color:var(--tx2);background:transparent;border:none;outline:none;
+  font-family:var(--fs);width:100%;
+}
+.label-drag-handle{color:var(--tx3);font-size:12px;flex-shrink:0;}
+.label-actions{display:flex;gap:1px;flex-shrink:0;}
+.lbl-btn{
+  background:none;border:none;color:var(--tx3);cursor:pointer;
+  padding:2px 4px;border-radius:4px;font-size:12px;
+  transition:color .1s,background .1s;
+}
+.lbl-btn:hover{color:var(--ac);background:var(--acl);}
+.lbl-btn.del:hover{color:#c0392b;background:#ffeaea;}
+
+.label-body{
+  display:flex;align-items:center;
+  padding:7px 9px 7px;
+  min-height:44px;
+  gap:6px;
+}
+.label-formula{
+  flex:1;min-width:0;font-size:16px;line-height:1.4;
+  overflow:hidden;display:flex;align-items:center;flex-wrap:wrap;gap:2px;
+}
+.label-formula .katex-display{margin:0!important;}
+.label-placeholder{font-size:11px;color:var(--tx3);font-style:italic;}
+
+/* Color picker pill */
+.color-picker-wrap{position:relative;flex-shrink:0;}
+.color-swatch{
+  width:14px;height:14px;border-radius:50%;cursor:pointer;
+  border:2px solid rgba(0,0,0,.15);flex-shrink:0;
+  transition:transform .15s;
+}
+.color-swatch:hover{transform:scale(1.25);}
+.color-palette{
+  position:fixed;
+  background:var(--panel);border:1px solid var(--panel-bd);
+  border-radius:9px;padding:7px;
+  box-shadow:0 4px 18px rgba(0,0,0,.28);z-index:9999;
+  display:none;flex-wrap:wrap;gap:5px;width:130px;
+}
+.color-palette.open{display:flex;}
+.cp-dot{
+  width:18px;height:18px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:transform .12s,border-color .12s;
+  flex-shrink:0;
+}
+.cp-dot:hover{transform:scale(1.2);}
+.cp-dot.selected{border-color:var(--tx);}
+
+/* ── CONTENT AREA ──────────────────────────────────────── */
+.content{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  padding:40px;color:var(--tx3);font-size:14px;text-align:center;
+}
+.content-hint{max-width:280px;}
+.content-hint i{font-size:38px;margin-bottom:10px;display:block;opacity:.25;}
+
+/* ── MODAL ─────────────────────────────────────────────── */
+.modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+  z-index:500;align-items:center;justify-content:center;padding:16px;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:var(--panel);border:1px solid var(--panel-bd);border-radius:14px;
+  width:100%;max-width:840px;max-height:92vh;
+  display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.25);overflow:hidden;
+}
+.modal-header{
+  display:flex;align-items:center;padding:13px 16px 11px;
+  border-bottom:1px solid var(--panel-bd);flex-shrink:0;gap:10px;
+}
+.modal-title{flex:1;font-size:14px;font-weight:600;}
+.modal-close{
+  background:none;border:none;color:var(--tx2);font-size:17px;cursor:pointer;
+  padding:3px 6px;border-radius:6px;transition:background .1s;
+}
+.modal-close:hover{background:var(--bg3);}
+.modal-body{flex:1;overflow-y:auto;padding:14px 16px;}
+.modal-footer{
+  display:flex;justify-content:flex-end;gap:8px;
+  padding:11px 16px;border-top:1px solid var(--panel-bd);flex-shrink:0;
+}
+.btn{
+  padding:7px 15px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;
+  font-family:var(--fs);display:flex;align-items:center;gap:5px;
+  border:1px solid var(--panel-bd);transition:background .1s;
+}
+.btn-s{background:transparent;color:var(--tx2);}
+.btn-s:hover{background:var(--bg3);}
+.btn-p{background:var(--ac);border-color:var(--ac);color:#fff;}
+.btn-p:hover{opacity:.87;}
+
+/* ── LATEX EDITOR ──────────────────────────────────────── */
+.canvas{
+  min-height:68px;padding:10px 12px;border:1.5px solid var(--bd2);border-radius:var(--r);
+  background:var(--bg2);display:flex;align-items:center;flex-wrap:wrap;gap:0;
+  font-size:28px;line-height:1.7;position:relative;cursor:text;user-select:none;
+  outline:none;transition:border-color .15s;
+}
+.canvas:focus,.canvas.focused{border-color:var(--ac);box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent);}
+.cur{display:inline-block;width:2px;height:.85em;background:var(--ac);vertical-align:middle;border-radius:1px;animation:blink 1s step-end infinite;margin:0 1px;pointer-events:none;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.nd-text{display:inline;color:var(--tx);}
+.slot{display:inline-flex;align-items:center;min-width:20px;min-height:26px;padding:1px 5px;background:var(--slot);border:1.5px dashed var(--slot-bd);border-radius:5px;vertical-align:middle;position:relative;cursor:text;font-size:.72em;color:var(--slot-bd);font-style:italic;}
+.slot.slot-active{background:var(--acl);border-color:var(--ac);color:var(--ac);border-style:solid;}
+.slot-inner{display:inline-flex;align-items:center;min-width:14px;}
+.slot-hint{pointer-events:none;opacity:.7;}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;}
+.frac-num{border-bottom:2px solid var(--tx);padding:0 4px 1px;display:flex;align-items:center;justify-content:center;}
+.frac-den{padding:2px 4px 0;display:flex;align-items:center;justify-content:center;}
+.pow-wrap{display:inline-flex;align-items:flex-start;vertical-align:middle;}
+.pow-exp{font-size:.55em;line-height:1;margin-top:2px;margin-left:1px;display:inline-flex;align-items:center;}
+.sub-wrap{display:inline-flex;align-items:flex-end;vertical-align:middle;}
+.sub-sub{font-size:.55em;line-height:1;margin-bottom:2px;margin-left:1px;display:inline-flex;align-items:center;}
+.sqrt-wrap{display:inline-flex;align-items:center;vertical-align:middle;}
+.sqrt-radical{font-size:1.25em;line-height:1;margin-right:1px;}
+.sqrt-body{border-top:2px solid var(--tx);padding:2px 4px 0;display:inline-flex;align-items:center;}
+.nroot-n{font-size:.45em;margin-right:1px;margin-bottom:10px;display:inline-flex;align-items:center;}
+.abs-bar{display:inline-block;width:2px;height:1em;background:var(--tx);vertical-align:middle;margin:0 2px;}
+.bigop{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;}
+.bigop-sym{font-size:1.7em;line-height:1;}
+.bigop-limit{font-size:.52em;display:flex;align-items:center;gap:2px;}
+.mat-wrap{display:inline-flex;align-items:center;vertical-align:middle;}
+.mat-paren{font-size:2.2em;line-height:1;color:var(--tx);}
+.mat-grid{display:grid;gap:5px 10px;padding:4px 8px;}
+.lim-wrap{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;}
+.lim-sym{font-size:.9em;font-style:italic;}
+.lim-sub{font-size:.5em;display:flex;align-items:center;gap:2px;}
+.over-wrap{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;}
+.over-top{font-size:.5em;line-height:1;}
+.over-bar{border-top:2px solid var(--tx);width:100%;}
+.out-row{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;}
+.latex-out{flex:1;min-width:0;padding:7px 11px;background:var(--bg2);border:.5px solid var(--bd);border-radius:var(--r);font-family:var(--fm);font-size:11px;color:var(--tx2);overflow:auto;white-space:nowrap;min-height:32px;}
+.render-out{min-width:80px;max-width:200px;padding:6px 12px;background:var(--bg2);border:.5px solid var(--bd);border-radius:var(--r);font-size:18px;display:flex;align-items:center;justify-content:center;overflow:auto;}
+.cloud{margin-top:10px;border:.5px solid var(--bd2);border-radius:var(--rl);background:var(--panel);overflow:hidden;}
+.tabs{display:flex;border-bottom:.5px solid var(--bd);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:6px 11px;font-size:11.5px;font-weight:500;color:var(--tx2);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;white-space:nowrap;margin-bottom:-.5px;transition:color .12s,border-color .12s;font-family:var(--fs);}
+.tab.active{color:var(--ac);border-bottom-color:var(--ac);}
+.panels{padding:9px 11px;}
+.panel{display:none;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:5px;}
+.panel.active{display:grid;}
+.sym{padding:6px 3px;border:.5px solid var(--bd);border-radius:var(--r);background:var(--bg2);cursor:pointer;color:var(--tx);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:44px;transition:background .1s,border-color .1s,transform .08s;font-family:var(--fs);}
+.sym:hover{background:var(--acl);border-color:var(--ac);}
+.sym:active{transform:scale(.95);}
+.sym-p{font-size:15px;line-height:1.2;pointer-events:none;}
+.sym-l{font-size:9px;color:var(--tx3);font-family:var(--fm);max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;}
+.sym:hover .sym-l{color:var(--ac);opacity:.8;}
+.editor-acts{display:flex;gap:7px;margin-top:9px;justify-content:flex-end;}
+
+/* ── UNIT PICKER ───────────────────────────────────────── */
+.unit-badge{
+  display:inline-flex;align-items:center;gap:3px;
+  font-size:10px;font-weight:600;padding:1px 6px;
+  background:var(--bg3);border:1px solid var(--panel-bd);
+  border-radius:5px;color:var(--tx2);cursor:pointer;
+  white-space:nowrap;flex-shrink:0;transition:background .1s,color .1s,border-color .1s;
+  font-family:var(--fm);
+}
+.unit-badge:hover{background:var(--acl);border-color:var(--ac);color:var(--ac);}
+.unit-badge.has-unit{background:var(--acl);border-color:var(--section-bd);color:var(--ac);}
+.unit-badge i{font-size:11px;}
+
+/* Unit picker modal */
+.unit-modal-overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);
+  z-index:8000;align-items:center;justify-content:center;padding:16px;
+}
+.unit-modal-overlay.open{display:flex;}
+.unit-modal{
+  background:var(--panel);border:1px solid var(--panel-bd);border-radius:14px;
+  width:100%;max-width:640px;max-height:88vh;
+  display:flex;flex-direction:column;box-shadow:0 8px 40px rgba(0,0,0,.25);overflow:hidden;
+}
+.unit-modal-header{
+  display:flex;align-items:center;gap:8px;padding:12px 16px 10px;
+  border-bottom:1px solid var(--panel-bd);flex-shrink:0;
+}
+.unit-modal-title{flex:1;font-size:14px;font-weight:600;}
+.unit-search-wrap{
+  padding:10px 14px 6px;flex-shrink:0;border-bottom:1px solid var(--panel-bd);
+}
+.unit-search{
+  width:100%;padding:7px 11px;border:1.5px solid var(--bd2);border-radius:8px;
+  background:var(--bg2);color:var(--tx);font-size:13px;font-family:var(--fs);outline:none;
+}
+.unit-search:focus{border-color:var(--ac);}
+.unit-body{flex:1;overflow-y:auto;padding:8px 10px 16px;}
+.unit-cat-title{
+  font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--tx3);padding:8px 4px 4px;
+}
+.unit-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px;
+  margin-bottom:4px;
+}
+.unit-btn{
+  display:flex;flex-direction:column;padding:6px 9px;
+  border:1px solid var(--bd);border-radius:7px;background:var(--bg2);
+  cursor:pointer;transition:background .1s,border-color .1s;text-align:left;
+  gap:1px;
+}
+.unit-btn:hover{background:var(--acl);border-color:var(--ac);}
+.unit-btn.selected{background:var(--acl);border-color:var(--ac);}
+.unit-sym{font-size:13px;font-weight:700;color:var(--tx);font-family:var(--fm);}
+.unit-name{font-size:9.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.unit-system{font-size:8px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--ac);opacity:.7;}
+.unit-clear-btn{
+  display:block;width:100%;padding:7px;margin-top:4px;
+  border:1px dashed var(--panel-bd);border-radius:7px;background:transparent;
+  color:var(--tx3);font-size:12px;cursor:pointer;font-family:var(--fs);
+  transition:color .1s,border-color .1s;
+}
+.unit-clear-btn:hover{color:#c0392b;border-color:#c0392b;}
+.about-body{padding:4px 0;line-height:1.75;font-size:13.5px;color:var(--tx2);}
+.about-body h2{font-size:16px;color:var(--tx);margin-bottom:8px;}
+.about-body p{margin-bottom:8px;}
+
+/* ── RESIZE ────────────────────────────────────────────── */
+.resize-handle{width:5px;cursor:col-resize;background:transparent;transition:background .15s;flex-shrink:0;}
+.resize-handle:hover,.resize-handle.resizing{background:var(--ac);opacity:.25;}
+</style>
+</head>
+<body>
+
+<!-- MENUBAR -->
+<nav class="menubar">
+  <div class="menubar-brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 7h14M3 13h14M7 4l-3 12M13 4l3 12" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="brand-name">
+      <span class="brand-name-main">FormuLab</span>
+      <span class="brand-name-sub">Formula Builder</span>
+    </div>
+  </div>
+
+  <div class="menu-item" id="menuArchivo">
+    <button class="menu-btn" onclick="toggleMenu('menuArchivo')">Archivo</button>
+    <div class="menu-dropdown" id="menuArchivoDd">
+      <div class="menu-dd-item" onclick="menuAction('cargar')"><i class="ti ti-folder-open"></i> Cargar</div>
+      <div class="menu-dd-item" onclick="menuAction('guardar')"><i class="ti ti-device-floppy"></i> Guardar</div>
+    </div>
+  </div>
+
+  <button class="menu-about-btn" onclick="openAbout()">Acerca de</button>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <span class="sidebar-header-title">Fórmulas</span>
+      <div class="sidebar-add-btns">
+        <button class="icon-btn" onclick="addSection()"><i class="ti ti-layout-list"></i> Sección</button>
+        <button class="icon-btn" onclick="addLabelToLast()"><i class="ti ti-tag"></i> Etiqueta</button>
+      </div>
+    </div>
+    <div class="list-area" id="listArea"></div>
+  </div>
+
+  <div class="resize-handle" id="resizeHandle"></div>
+
+  <div class="content">
+    <div class="content-hint">
+      <i class="ti ti-math-function"></i>
+      <span>Haz clic en el lápiz de una etiqueta para ingresar una fórmula con el editor visual.</span>
+    </div>
+  </div>
+</div>
+
+<!-- LATEX MODAL -->
+<div class="modal-overlay" id="latexModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-math-function" style="margin-right:6px"></i>Formula Editor</span>
+      <button class="modal-close" onclick="closeLatexModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="canvas" id="canvas" tabindex="0"></div>
+      <div class="out-row">
+        <div class="latex-out" id="latexOut">—</div>
+        <div class="render-out" id="renderOut"></div>
+      </div>
+      <div class="cloud">
+        <div class="tabs" id="tabsEl"></div>
+        <div class="panels" id="panelsEl"></div>
+      </div>
+      <div class="editor-acts">
+        <button class="btn btn-s" id="btnUndo"><i class="ti ti-arrow-back-up"></i> Deshacer</button>
+        <button class="btn btn-s" id="btnClear"><i class="ti ti-trash"></i> Limpiar</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-s" onclick="closeLatexModal()">Cancelar</button>
+      <button class="btn btn-p" id="btnAccept"><i class="ti ti-check"></i> Aceptar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT MODAL -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-info-circle" style="margin-right:6px"></i>Acerca de FormuLab</span>
+      <button class="modal-close" onclick="closeAbout()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="about-body">
+        <h2>FormuLab — Formula Builder</h2>
+        <p>Organiza tus fórmulas matemáticas en secciones y etiquetas arrastrables. Asigna nombres, colores y edita cada fórmula con el editor visual de LaTeX.</p>
+        <p>Las fórmulas se renderizan usando <strong>KaTeX</strong>. Compatible con fracciones, integrales, matrices, letras griegas y más.</p>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-p" onclick="closeAbout()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- UNIT PICKER MODAL -->
+<div class="unit-modal-overlay" id="unitModal">
+  <div class="unit-modal">
+    <div class="unit-modal-header">
+      <i class="ti ti-ruler-measure" style="font-size:16px;color:var(--ac)"></i>
+      <span class="unit-modal-title" id="unitModalTitle">Seleccionar unidad de medida</span>
+      <button class="modal-close" onclick="closeUnitModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="unit-search-wrap">
+      <input class="unit-search" id="unitSearch" placeholder="Buscar unidad..." autocomplete="off" oninput="filterUnits(this.value)">
+    </div>
+    <div class="unit-body" id="unitBody"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  DATA MODEL
+// ═══════════════════════════════════════════════════════════
+let sections = [];
+let nextSecId = 1, nextLblId = 1;
+let editingLabelId = null;
+
+const LABEL_COLORS = [
+  '#3535a8','#1a7a4a','#b85c00','#8a1a6a',
+  '#1a6080','#7a3535','#3a6a1a','#555555',
+  '#5535a8','#c0392b','#16a085','#d4ac0d'
+];
+
+function createSection(name){return {id:nextSecId++,name,labels:[]};}
+function createLabel(name=''){
+  return {id:nextLblId++,name,latex:'',lhs:'',rhs:'',color:LABEL_COLORS[0],unit:''};
+}
+
+// Default data
+function initData(){
+  const s1=createSection('Variables');
+  const l1=createLabel('Velocidad');
+  l1.lhs='v'; l1.rhs='\\frac{\\Delta x}{\\Delta t}';
+  l1.latex='v=\\frac{\\Delta x}{\\Delta t}'; l1.color='#3535a8'; l1.unit='m/s';
+  s1.labels.push(l1);
+  sections.push(s1);
+
+  const s2=createSection('Fórmulas');
+  const l2=createLabel('Energía cinética');
+  l2.lhs='E_k'; l2.rhs='\\frac{1}{2}mv^{2}';
+  l2.latex='E_k=\\frac{1}{2}mv^{2}'; l2.color='#1a7a4a'; l2.unit='J';
+  s2.labels.push(l2);
+  sections.push(s2);
+
+  renderAll();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UNIT CATALOGUE
+// ═══════════════════════════════════════════════════════════
+const UNIT_CATS=[
+  {cat:'Longitud',units:[
+    {sym:'m',name:'Metro',sys:'SI'},{sym:'km',name:'Kilómetro',sys:'SI'},
+    {sym:'cm',name:'Centímetro',sys:'SI'},{sym:'mm',name:'Milímetro',sys:'SI'},
+    {sym:'μm',name:'Micrómetro',sys:'SI'},{sym:'nm',name:'Nanómetro',sys:'SI'},
+    {sym:'pm',name:'Picómetro',sys:'SI'},{sym:'Å',name:'Ångström',sys:'SI'},
+    {sym:'in',name:'Pulgada',sys:'US'},{sym:'ft',name:'Pie',sys:'US'},
+    {sym:'yd',name:'Yarda',sys:'US'},{sym:'mi',name:'Milla',sys:'US'},
+    {sym:'nmi',name:'Milla náutica',sys:'US'},{sym:'ly',name:'Año luz',sys:'Astro'},
+    {sym:'AU',name:'Unidad astronómica',sys:'Astro'},{sym:'pc',name:'Pársec',sys:'Astro'},
+  ]},
+  {cat:'Masa',units:[
+    {sym:'kg',name:'Kilogramo',sys:'SI'},{sym:'g',name:'Gramo',sys:'SI'},
+    {sym:'mg',name:'Miligramo',sys:'SI'},{sym:'μg',name:'Microgramo',sys:'SI'},
+    {sym:'t',name:'Tonelada métrica',sys:'SI'},{sym:'u',name:'Unidad masa atómica',sys:'SI'},
+    {sym:'lb',name:'Libra',sys:'US'},{sym:'oz',name:'Onza',sys:'US'},
+    {sym:'ton',name:'Tonelada corta',sys:'US'},{sym:'st',name:'Stone',sys:'UK'},
+    {sym:'gr',name:'Grano',sys:'US'},
+  ]},
+  {cat:'Tiempo',units:[
+    {sym:'s',name:'Segundo',sys:'SI'},{sym:'ms',name:'Milisegundo',sys:'SI'},
+    {sym:'μs',name:'Microsegundo',sys:'SI'},{sym:'ns',name:'Nanosegundo',sys:'SI'},
+    {sym:'min',name:'Minuto',sys:'SI'},{sym:'h',name:'Hora',sys:'SI'},
+    {sym:'d',name:'Día',sys:'SI'},{sym:'wk',name:'Semana',sys:'SI'},
+    {sym:'mo',name:'Mes',sys:'SI'},{sym:'yr',name:'Año',sys:'SI'},
+  ]},
+  {cat:'Velocidad',units:[
+    {sym:'m/s',name:'Metro por segundo',sys:'SI'},{sym:'km/h',name:'Kilómetro por hora',sys:'SI'},
+    {sym:'km/s',name:'Kilómetro por segundo',sys:'SI'},{sym:'mph',name:'Millas por hora',sys:'US'},
+    {sym:'ft/s',name:'Pies por segundo',sys:'US'},{sym:'kn',name:'Nudo',sys:'Náut.'},
+    {sym:'c',name:'Velocidad de la luz',sys:'Física'},
+  ]},
+  {cat:'Aceleración',units:[
+    {sym:'m/s²',name:'Metro por segundo²',sys:'SI'},{sym:'g',name:'Gravedad estándar',sys:'Física'},
+    {sym:'ft/s²',name:'Pies por segundo²',sys:'US'},{sym:'Gal',name:'Gal (cm/s²)',sys:'CGS'},
+  ]},
+  {cat:'Fuerza',units:[
+    {sym:'N',name:'Newton',sys:'SI'},{sym:'kN',name:'Kilonewton',sys:'SI'},
+    {sym:'MN',name:'Meganewton',sys:'SI'},{sym:'dyn',name:'Dina',sys:'CGS'},
+    {sym:'lbf',name:'Libra-fuerza',sys:'US'},{sym:'kgf',name:'Kilogramo-fuerza',sys:'técnico'},
+    {sym:'pdl',name:'Poundal',sys:'US'},
+  ]},
+  {cat:'Energía / Trabajo',units:[
+    {sym:'J',name:'Julio',sys:'SI'},{sym:'kJ',name:'Kilojulio',sys:'SI'},
+    {sym:'MJ',name:'Megajulio',sys:'SI'},{sym:'GJ',name:'Gigajulio',sys:'SI'},
+    {sym:'cal',name:'Caloría',sys:'SI'},{sym:'kcal',name:'Kilocaloría',sys:'SI'},
+    {sym:'eV',name:'Electronvoltio',sys:'SI'},{sym:'keV',name:'Kiloelectronvoltio',sys:'SI'},
+    {sym:'MeV',name:'Megaelectronvoltio',sys:'SI'},{sym:'GeV',name:'Gigaelectronvoltio',sys:'SI'},
+    {sym:'erg',name:'Ergio',sys:'CGS'},{sym:'BTU',name:'Unidad térmica brit.',sys:'US'},
+    {sym:'ft·lbf',name:'Pie-libra fuerza',sys:'US'},{sym:'kWh',name:'Kilovatio-hora',sys:'SI'},
+    {sym:'Wh',name:'Vatio-hora',sys:'SI'},
+  ]},
+  {cat:'Potencia',units:[
+    {sym:'W',name:'Vatio',sys:'SI'},{sym:'kW',name:'Kilovatio',sys:'SI'},
+    {sym:'MW',name:'Megavatio',sys:'SI'},{sym:'GW',name:'Gigavatio',sys:'SI'},
+    {sym:'mW',name:'Milivatio',sys:'SI'},{sym:'hp',name:'Caballo de vapor',sys:'US'},
+    {sym:'PS',name:'Pferdestärke',sys:'Métrico'},{sym:'BTU/h',name:'BTU por hora',sys:'US'},
+  ]},
+  {cat:'Presión',units:[
+    {sym:'Pa',name:'Pascal',sys:'SI'},{sym:'kPa',name:'Kilopascal',sys:'SI'},
+    {sym:'MPa',name:'Megapascal',sys:'SI'},{sym:'GPa',name:'Gigapascal',sys:'SI'},
+    {sym:'bar',name:'Bar',sys:'SI'},{sym:'mbar',name:'Milibar',sys:'SI'},
+    {sym:'atm',name:'Atmósfera estándar',sys:'SI'},{sym:'mmHg',name:'Milímetro de mercurio',sys:'SI'},
+    {sym:'Torr',name:'Torr',sys:'SI'},{sym:'psi',name:'Libra por pulgada²',sys:'US'},
+    {sym:'ksi',name:'Kilopsi',sys:'US'},{sym:'inHg',name:'Pulgada de mercurio',sys:'US'},
+  ]},
+  {cat:'Temperatura',units:[
+    {sym:'K',name:'Kelvin',sys:'SI'},{sym:'°C',name:'Grado Celsius',sys:'SI'},
+    {sym:'°F',name:'Grado Fahrenheit',sys:'US'},{sym:'°R',name:'Grado Rankine',sys:'US'},
+  ]},
+  {cat:'Cantidad de sustancia',units:[
+    {sym:'mol',name:'Mol',sys:'SI'},{sym:'mmol',name:'Milimol',sys:'SI'},
+    {sym:'μmol',name:'Micromol',sys:'SI'},{sym:'kmol',name:'Kilomol',sys:'SI'},
+  ]},
+  {cat:'Corriente eléctrica',units:[
+    {sym:'A',name:'Amperio',sys:'SI'},{sym:'mA',name:'Miliamperio',sys:'SI'},
+    {sym:'μA',name:'Microamperio',sys:'SI'},{sym:'kA',name:'Kiloamperio',sys:'SI'},
+  ]},
+  {cat:'Tensión / Voltaje',units:[
+    {sym:'V',name:'Voltio',sys:'SI'},{sym:'mV',name:'Milivoltio',sys:'SI'},
+    {sym:'μV',name:'Microvoltio',sys:'SI'},{sym:'kV',name:'Kilovoltio',sys:'SI'},
+    {sym:'MV',name:'Megavoltio',sys:'SI'},
+  ]},
+  {cat:'Resistencia eléctrica',units:[
+    {sym:'Ω',name:'Ohmio',sys:'SI'},{sym:'mΩ',name:'Miliohmio',sys:'SI'},
+    {sym:'kΩ',name:'Kiloohmio',sys:'SI'},{sym:'MΩ',name:'Megaohmio',sys:'SI'},
+    {sym:'GΩ',name:'Gigaohmio',sys:'SI'},
+  ]},
+  {cat:'Capacitancia',units:[
+    {sym:'F',name:'Faradio',sys:'SI'},{sym:'mF',name:'Milifaradio',sys:'SI'},
+    {sym:'μF',name:'Microfaradio',sys:'SI'},{sym:'nF',name:'Nanofaradio',sys:'SI'},
+    {sym:'pF',name:'Picofaradio',sys:'SI'},
+  ]},
+  {cat:'Inductancia',units:[
+    {sym:'H',name:'Henrio',sys:'SI'},{sym:'mH',name:'Milihenrio',sys:'SI'},
+    {sym:'μH',name:'Microhenrio',sys:'SI'},{sym:'nH',name:'Nanohenrio',sys:'SI'},
+  ]},
+  {cat:'Carga eléctrica',units:[
+    {sym:'C',name:'Culombio',sys:'SI'},{sym:'mC',name:'Miliculombio',sys:'SI'},
+    {sym:'μC',name:'Microculombio',sys:'SI'},{sym:'nC',name:'Nanocolombio',sys:'SI'},
+    {sym:'Ah',name:'Amperio-hora',sys:'SI'},{sym:'mAh',name:'Miliamperio-hora',sys:'SI'},
+  ]},
+  {cat:'Frecuencia',units:[
+    {sym:'Hz',name:'Hercio',sys:'SI'},{sym:'kHz',name:'Kilohercio',sys:'SI'},
+    {sym:'MHz',name:'Megahercio',sys:'SI'},{sym:'GHz',name:'Gigahercio',sys:'SI'},
+    {sym:'THz',name:'Terahercio',sys:'SI'},{sym:'rpm',name:'Rev. por minuto',sys:'mec.'},
+    {sym:'rad/s',name:'Radián por segundo',sys:'SI'},
+  ]},
+  {cat:'Ángulo',units:[
+    {sym:'rad',name:'Radián',sys:'SI'},{sym:'mrad',name:'Miliradián',sys:'SI'},
+    {sym:'°',name:'Grado',sys:'SI'},{sym:'\'',name:'Minuto de arco',sys:'SI'},
+    {sym:'"',name:'Segundo de arco',sys:'SI'},{sym:'rev',name:'Revolución',sys:'SI'},
+    {sym:'grad',name:'Gradián',sys:'SI'},
+  ]},
+  {cat:'Área',units:[
+    {sym:'m²',name:'Metro cuadrado',sys:'SI'},{sym:'cm²',name:'Centímetro cuadrado',sys:'SI'},
+    {sym:'mm²',name:'Milímetro cuadrado',sys:'SI'},{sym:'km²',name:'Kilómetro cuadrado',sys:'SI'},
+    {sym:'ha',name:'Hectárea',sys:'SI'},{sym:'a',name:'Área',sys:'SI'},
+    {sym:'in²',name:'Pulgada cuadrada',sys:'US'},{sym:'ft²',name:'Pie cuadrado',sys:'US'},
+    {sym:'yd²',name:'Yarda cuadrada',sys:'US'},{sym:'mi²',name:'Milla cuadrada',sys:'US'},
+    {sym:'ac',name:'Acre',sys:'US'},
+  ]},
+  {cat:'Volumen',units:[
+    {sym:'m³',name:'Metro cúbico',sys:'SI'},{sym:'cm³',name:'Centímetro cúbico',sys:'SI'},
+    {sym:'mm³',name:'Milímetro cúbico',sys:'SI'},{sym:'L',name:'Litro',sys:'SI'},
+    {sym:'mL',name:'Mililitro',sys:'SI'},{sym:'μL',name:'Microlitro',sys:'SI'},
+    {sym:'dL',name:'Decilitro',sys:'SI'},{sym:'ft³',name:'Pie cúbico',sys:'US'},
+    {sym:'in³',name:'Pulgada cúbica',sys:'US'},{sym:'gal',name:'Galón (US)',sys:'US'},
+    {sym:'qt',name:'Cuarto (US)',sys:'US'},{sym:'pt',name:'Pinta (US)',sys:'US'},
+    {sym:'fl oz',name:'Onza líquida (US)',sys:'US'},{sym:'gal UK',name:'Galón (UK)',sys:'UK'},
+    {sym:'bbl',name:'Barril (petróleo)',sys:'US'},
+  ]},
+  {cat:'Flujo / Caudal',units:[
+    {sym:'m³/s',name:'Metro cúbico/segundo',sys:'SI'},{sym:'L/s',name:'Litro/segundo',sys:'SI'},
+    {sym:'L/min',name:'Litro/minuto',sys:'SI'},{sym:'L/h',name:'Litro/hora',sys:'SI'},
+    {sym:'m³/h',name:'Metro cúbico/hora',sys:'SI'},{sym:'gpm',name:'Galones por minuto',sys:'US'},
+    {sym:'cfm',name:'Pies cúbicos por min.',sys:'US'},
+  ]},
+  {cat:'Densidad',units:[
+    {sym:'kg/m³',name:'Kilogramo/metro cúbico',sys:'SI'},{sym:'g/cm³',name:'Gramo/centímetro cúbico',sys:'SI'},
+    {sym:'g/L',name:'Gramo/litro',sys:'SI'},{sym:'kg/L',name:'Kilogramo/litro',sys:'SI'},
+    {sym:'lb/ft³',name:'Libra/pie cúbico',sys:'US'},{sym:'lb/in³',name:'Libra/pulgada cúbica',sys:'US'},
+  ]},
+  {cat:'Luminosidad',units:[
+    {sym:'cd',name:'Candela',sys:'SI'},{sym:'lm',name:'Lumen',sys:'SI'},
+    {sym:'lx',name:'Lux',sys:'SI'},{sym:'fc',name:'Foot-candle',sys:'US'},
+    {sym:'nit',name:'Nit (cd/m²)',sys:'SI'},{sym:'sb',name:'Stilb',sys:'CGS'},
+  ]},
+  {cat:'Radiación / Nuclear',units:[
+    {sym:'Bq',name:'Becquerel',sys:'SI'},{sym:'Ci',name:'Curie',sys:'trad.'},
+    {sym:'Gy',name:'Gray',sys:'SI'},{sym:'Sv',name:'Sievert',sys:'SI'},
+    {sym:'rad',name:'Rad',sys:'trad.'},{sym:'rem',name:'Rem',sys:'US'},
+    {sym:'R',name:'Röntgen',sys:'trad.'},{sym:'mSv',name:'Milisievert',sys:'SI'},
+    {sym:'μSv',name:'Microsievert',sys:'SI'},
+  ]},
+  {cat:'Magnético',units:[
+    {sym:'T',name:'Tesla',sys:'SI'},{sym:'mT',name:'Militesla',sys:'SI'},
+    {sym:'μT',name:'Microtesla',sys:'SI'},{sym:'Wb',name:'Weber',sys:'SI'},
+    {sym:'G',name:'Gauss',sys:'CGS'},{sym:'Oe',name:'Oersted',sys:'CGS'},
+    {sym:'H/m',name:'Henrio por metro',sys:'SI'},
+  ]},
+  {cat:'Datos / Información',units:[
+    {sym:'bit',name:'Bit',sys:'info'},{sym:'B',name:'Byte',sys:'info'},
+    {sym:'kB',name:'Kilobyte',sys:'info'},{sym:'MB',name:'Megabyte',sys:'info'},
+    {sym:'GB',name:'Gigabyte',sys:'info'},{sym:'TB',name:'Terabyte',sys:'info'},
+    {sym:'PB',name:'Petabyte',sys:'info'},{sym:'KiB',name:'Kibibyte',sys:'info'},
+    {sym:'MiB',name:'Mebibyte',sys:'info'},{sym:'GiB',name:'Gibibyte',sys:'info'},
+    {sym:'bps',name:'Bits por segundo',sys:'info'},{sym:'kbps',name:'Kilobits/s',sys:'info'},
+    {sym:'Mbps',name:'Megabits/s',sys:'info'},{sym:'Gbps',name:'Gigabits/s',sys:'info'},
+  ]},
+  {cat:'Viscosidad',units:[
+    {sym:'Pa·s',name:'Pascal-segundo',sys:'SI'},{sym:'mPa·s',name:'Milipascal-segundo',sys:'SI'},
+    {sym:'P',name:'Poise',sys:'CGS'},{sym:'cP',name:'Centipoise',sys:'CGS'},
+    {sym:'St',name:'Stokes',sys:'CGS'},{sym:'cSt',name:'Centistokes',sys:'CGS'},
+  ]},
+  {cat:'Concentración',units:[
+    {sym:'mol/L',name:'Molar (M)',sys:'SI'},{sym:'mmol/L',name:'Milimolar',sys:'SI'},
+    {sym:'μmol/L',name:'Micromolar',sys:'SI'},{sym:'mg/L',name:'Miligramo/litro',sys:'SI'},
+    {sym:'g/L',name:'Gramo/litro',sys:'SI'},{sym:'ppm',name:'Partes por millón',sys:'SI'},
+    {sym:'ppb',name:'Partes por billón',sys:'SI'},{sym:'ppt',name:'Partes por trillón',sys:'SI'},
+    {sym:'%',name:'Porcentaje',sys:'general'},{sym:'‰',name:'Por mil',sys:'general'},
+  ]},
+  {cat:'Adimensionales',units:[
+    {sym:'%',name:'Porcentaje',sys:'general'},{sym:'‰',name:'Por mil',sys:'general'},
+    {sym:'ppm',name:'Partes por millón',sys:'general'},{sym:'dB',name:'Decibel',sys:'SI'},
+    {sym:'dBm',name:'Decibel-milivatio',sys:'SI'},{sym:'sr',name:'Estereorradián',sys:'SI'},
+  ]},
+];
+
+// ═══════════════════════════════════════════════════════════
+//  DIMENSION SYSTEM
+//  Maps known variable patterns and formula structures to
+//  physical dimensions, enabling smart unit filtering.
+// ═══════════════════════════════════════════════════════════
+
+// Dimension tags for each UNIT_CATS category
+const CAT_DIMENSIONS = {
+  'Longitud':           'L',
+  'Masa':               'M',
+  'Tiempo':             'T',
+  'Velocidad':          'L/T',
+  'Aceleración':        'L/T2',
+  'Fuerza':             'M*L/T2',
+  'Energía / Trabajo':  'M*L2/T2',
+  'Potencia':           'M*L2/T3',
+  'Presión':            'M/(L*T2)',
+  'Temperatura':        'THETA',
+  'Cantidad de sustancia':'N',
+  'Corriente eléctrica':'I',
+  'Tensión / Voltaje':  'M*L2/(T3*I)',
+  'Resistencia eléctrica':'M*L2/(T3*I2)',
+  'Capacitancia':       'T4*I2/(M*L2)',
+  'Inductancia':        'M*L2/(T2*I2)',
+  'Carga eléctrica':    'T*I',
+  'Frecuencia':         '1/T',
+  'Ángulo':             'ANGLE',
+  'Área':               'L2',
+  'Volumen':            'L3',
+  'Flujo / Caudal':     'L3/T',
+  'Densidad':           'M/L3',
+  'Luminosidad':        'J',
+  'Radiación / Nuclear':'',
+  'Magnético':          '',
+  'Datos / Información':'',
+  'Viscosidad':         'M/(L*T)',
+  'Concentración':      '',
+  'Adimensionales':     '',
+};
+
+// Known variable dimensions (common physics conventions)
+const VAR_DIM = {
+  // Mechanics
+  'm':'M','M':'M',
+  'v':'L/T','V':'L/T',
+  'u':'L/T',
+  'a':'L/T2','A':'L/T2','g':'L/T2',
+  'F':'M*L/T2',
+  'p':'M*L/T',   // momentum
+  'P':'M/(L*T2)',// pressure — or power M*L2/T3; ambiguous, skip
+  'E':'M*L2/T2',
+  'W':'M*L2/T2', // work
+  'K':'M*L2/T2', // kinetic energy sometimes
+  'U':'M*L2/T2', // potential energy
+  'h':'L',       // height
+  'x':'L','y':'L','z':'L','r':'L','d':'L','l':'L','L':'L','s':'L',
+  't':'T','T':'T',
+  'f':'1/T','ω':'ANGLE/T',
+  'ρ':'M/L3',
+  'I':'T*I',     // current (electrical)
+  'q':'T*I','Q':'T*I',
+  'R':'M*L2/(T3*I2)',
+  'C':'T4*I2/(M*L2)',
+  'k':'M/T2',    // spring constant
+  'n':'N',
+};
+
+// Symbolic dimension arithmetic (very simplified — covers common physics cases)
+function parseDimStr(s){
+  // Parses dimension strings like "L/T", "M*L2/T2", "M*L/T2", "1/T", "T*I"
+  // Returns a map {L:exp, M:exp, T:exp, ...} or null if unparseable.
+  if(!s||s==='')return null;
+  try{
+    const map={};
+    // Tokenise: split numerator/denominator at top-level '/' chars
+    // e.g. "M*L2/T2" → num="M*L2", den="T2"
+    //      "M*L/T2"  → num="M*L",  den="T2"
+    //      "L/T"     → num="L",    den="T"
+    //      "T*I"     → num="T*I",  den=""
+    //      "M*L2/(T3*I2)" → handled by stripping parens first
+    const clean=s.replace(/[()]/g,'').trim();
+    const slashIdx=clean.indexOf('/');
+    let numStr=slashIdx>=0?clean.slice(0,slashIdx):clean;
+    let denStr=slashIdx>=0?clean.slice(slashIdx+1):'';
+
+    function parseFactors(str, sign){
+      if(!str||str==='1')return;
+      const parts=str.split('*');
+      for(const part of parts){
+        if(!part)continue;
+        const m=part.match(/^([A-Za-z]+)(-?[0-9]*)$/);
+        if(!m)continue;
+        const base=m[1];
+        const exp=m[2]?parseInt(m[2]):1;
+        map[base]=(map[base]||0)+sign*exp;
+      }
+    }
+    parseFactors(numStr,1);
+    parseFactors(denStr,-1);
+    // Remove zero-exponent entries
+    for(const k of Object.keys(map)) if(map[k]===0)delete map[k];
+    return map;
+  }catch(e){return null;}
+}
+
+function dimsEqual(a,b){
+  if(!a||!b)return false;
+  const keys=new Set([...Object.keys(a),...Object.keys(b)]);
+  for(const k of keys){
+    if((a[k]||0)!==(b[k]||0))return false;
+  }
+  return true;
+}
+
+// Infer the physical dimension of a label by inspecting its lhs/rhs.
+// Only uses explicitly user-assigned units — never guesses from variable names.
+function inferLabelDimension(lbl){
+  const lhs=(lbl.lhs||'').trim();
+  const rhs=(lbl.rhs||'').trim();
+  const allLabels=getAllLabels();
+
+  // 1. Pure numeric assignment — no rhs structure to analyse
+  if(tryParseNumber(rhs)!==null) return null;
+
+  // 2. Build varDimMap ONLY from labels that have an explicit user-assigned unit
+  const varDimMap={};
+  for(const l of allLabels){
+    if(l.id===lbl.id) continue;
+    const llhs=(l.lhs||'').trim();
+    const lrhs=(l.rhs||'').trim();
+    if(/^[a-zA-Z_][\w]*$/.test(llhs) && tryParseNumber(lrhs)!==null && l.unit){
+      const udim=unitDimension(l.unit);
+      if(udim) varDimMap[llhs]=udim;
+    }
+  }
+
+  // 3. If any referenced variable has no unit, dimension is indeterminate
+  const referencedVars=collectRhsVars(rhs);
+  for(const v of referencedVars){
+    const srcLabel=allLabels.find(l=>l.id!==lbl.id&&(l.lhs||'').trim()===v);
+    if(srcLabel!==undefined && !srcLabel.unit) return null;
+  }
+
+  return analyseLatexDimension(rhs, varDimMap);
+}
+
+// Given a unit symbol, return its dimension string
+function unitDimension(sym){
+  for(const cat of UNIT_CATS){
+    if(cat.units.some(u=>u.sym===sym)){
+      return CAT_DIMENSIONS[cat.cat]||null;
+    }
+  }
+  return null;
+}
+
+// Very simplified dimensional analysis of LaTeX rhs.
+// Handles: implicit multiplication (ac), \frac, ^{n}, and \sqrt.
+function analyseLatexDimension(rhs, varDimMap){
+  // Step 1: simplify \frac{num}{den} → (num)*__INV__(den)
+  let expr=rhs;
+  let prev='';
+  while(expr!==prev){
+    prev=expr;
+    expr=expr.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)*__INV__($2)');
+  }
+  // Step 2: remove \sqrt (sqrt doesn't change dim here — approximate)
+  expr=expr.replace(/\\sqrt\{([^{}]*)\}/g,'($1)');
+  // Step 3: strip remaining latex commands and braces
+  expr=expr.replace(/\\[a-zA-Z]+/g,'').replace(/[{}]/g,'');
+
+  const dimAcc={};
+
+  function addDim(varName, expMul){
+    const ds=varDimMap[varName];
+    if(!ds) return;
+    const dm=parseDimStr(ds);
+    if(!dm) return;
+    for(const[k,v]of Object.entries(dm)){
+      dimAcc[k]=(dimAcc[k]||0)+v*expMul;
+    }
+  }
+
+  // Step 4: parse factors, handling __INV__ for denominator groups
+  // Split into top-level segments separated by * or __INV__
+  // Then within each segment find letter^exp tokens (implicit mult = adjacent letters)
+  const segments=[];
+  const parts=expr.split('*');
+  for(const part of parts){
+    if(part.includes('__INV__')){
+      const subs=part.split('__INV__');
+      segments.push({s:subs[0],inv:false});
+      for(let i=1;i<subs.length;i++) segments.push({s:subs[i],inv:true});
+    } else {
+      segments.push({s:part,inv:false});
+    }
+  }
+
+  for(const{s,inv}of segments){
+    const sign=inv?-1:1;
+    // Match: single letter optionally followed by ^exp or ^{exp}
+    // This handles both explicit (a^2) and implicit (ac → a then c)
+    const re=/([a-zA-Z])(?:\^{?(-?[0-9]+(?:\/[0-9]+)?)}?)?/g;
+    let m;
+    while((m=re.exec(s))!==null){
+      const varName=m[1];
+      const expStr=m[2];
+      const expRaw=expStr?parseFloat(expStr):1;
+      addDim(varName, sign*expRaw);
+    }
+  }
+
+  if(!Object.keys(dimAcc).length) return null;
+  for(const k of Object.keys(dimAcc)) if(dimAcc[k]===0) delete dimAcc[k];
+  if(!Object.keys(dimAcc).length) return 'ADIM';
+  return dimAcc;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UNIT PICKER LOGIC
+// ═══════════════════════════════════════════════════════════
+let _unitTargetLblId=null;
+
+function openUnitModal(lblId){
+  _unitTargetLblId=lblId;
+  _showAll=false;
+  document.getElementById('unitSearch').value='';
+  renderUnitBody('');
+  document.getElementById('unitModal').classList.add('open');
+  setTimeout(()=>document.getElementById('unitSearch').focus(),80);
+}
+function closeUnitModal(){
+  document.getElementById('unitModal').classList.remove('open');
+  _unitTargetLblId=null;
+}
+document.getElementById('unitModal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('unitModal'))closeUnitModal();
+});
+
+function getAllLabels(){
+  const r=[];
+  for(const sec of sections) for(const lbl of sec.labels) r.push(lbl);
+  return r;
+}
+
+function filterUnits(q){renderUnitBody(q.toLowerCase());}
+
+function renderUnitBody(q){
+  const body=document.getElementById('unitBody');
+  body.innerHTML='';
+  const lbl=getAllLabels().find(l=>l.id===_unitTargetLblId);
+  const cur=lbl?lbl.unit:'';
+
+  // Determine if this label is "composite" (formula) or "simple" (numeric value)
+  const rhs=(lbl?.rhs||'').trim();
+  const isNumeric=rhs===''||tryParseNumber(rhs)!==null;
+
+  // Infer dimension for composite formulas
+  let inferredDim=null;
+  let compatibleCats=null;
+  if(!isNumeric && lbl){
+    inferredDim=inferLabelDimension(lbl);
+    if(inferredDim && inferredDim!=='ADIM'){
+      // Find categories whose dimension matches
+      compatibleCats=new Set();
+      for(const[catName,catDimStr]of Object.entries(CAT_DIMENSIONS)){
+        if(!catDimStr)continue;
+        const catDim=parseDimStr(catDimStr);
+        let match=false;
+        if(typeof inferredDim==='object'){
+          match=dimsEqual(inferredDim,catDim);
+        } else {
+          const infDim=parseDimStr(inferredDim);
+          match=dimsEqual(infDim,catDim);
+        }
+        if(match)compatibleCats.add(catName);
+      }
+    }
+  }
+
+  // Header info badge for composite formulas
+  if(!isNumeric){
+    const info=document.createElement('div');
+    info.style.cssText='padding:6px 4px 8px;font-size:11.5px;color:var(--tx2);display:flex;align-items:center;gap:6px;';
+    if(compatibleCats&&compatibleCats.size>0){
+      info.innerHTML=`<i class="ti ti-info-circle" style="color:var(--ac);font-size:14px;flex-shrink:0"></i>
+        Fórmula compuesta — mostrando unidades compatibles con su dimensión física.
+        <button id="btnShowAllUnits" style="background:none;border:none;color:var(--ac);cursor:pointer;font-size:11px;font-family:var(--fs);text-decoration:underline;white-space:nowrap;">Ver todas</button>`;
+    } else {
+      info.innerHTML=`<i class="ti ti-info-circle" style="color:var(--tx3);font-size:14px;flex-shrink:0"></i>
+        Fórmula compuesta — dimensión no determinada. Mostrando todas las unidades.`;
+      compatibleCats=null; // show all
+    }
+    body.appendChild(info);
+    const btn=document.getElementById('btnShowAllUnits');
+    if(btn) btn.addEventListener('click',()=>{compatibleCats=null;_showAll=true;renderUnitBodyInner(q,body,cur,null,lbl);});
+  }
+
+  renderUnitBodyInner(q,body,cur,compatibleCats,lbl);
+}
+
+let _showAll=false;
+function renderUnitBodyInner(q,body,cur,compatibleCats,lbl){
+  // Remove previous unit rows (keep header info)
+  Array.from(body.children).forEach(c=>{
+    if(c.className==='unit-clear-btn'||c.className==='unit-cat-title'||c.className==='unit-grid') c.remove();
+  });
+
+  // Clear button
+  const clearBtn=document.createElement('button');
+  clearBtn.className='unit-clear-btn';
+  clearBtn.innerHTML='<i class="ti ti-x" style="margin-right:4px"></i>Sin unidad';
+  clearBtn.addEventListener('click',()=>{
+    if(lbl){lbl.unit='';renderAll();}closeUnitModal();
+  });
+  body.appendChild(clearBtn);
+
+  let anyVisible=false;
+  for(const cat of UNIT_CATS){
+    // Filter by compatibility if applicable
+    if(compatibleCats&&!compatibleCats.has(cat.cat)) continue;
+
+    const filtered=q?cat.units.filter(u=>
+      u.sym.toLowerCase().includes(q)||u.name.toLowerCase().includes(q)||u.sys.toLowerCase().includes(q)
+    ):cat.units;
+    if(!filtered.length) continue;
+    anyVisible=true;
+
+    const title=document.createElement('div'); title.className='unit-cat-title';
+    title.textContent=cat.cat; body.appendChild(title);
+
+    const grid=document.createElement('div'); grid.className='unit-grid';
+    filtered.forEach(u=>{
+      const btn=document.createElement('button');
+      btn.className='unit-btn'+(u.sym===cur?' selected':'');
+      btn.innerHTML=`<span class="unit-sym">${u.sym}</span><span class="unit-name">${u.name}</span><span class="unit-system">${u.sys}</span>`;
+      btn.addEventListener('click',()=>{
+        if(lbl){
+          // If unit changed and formula is composite, attempt unit conversion display
+          lbl.unit=u.sym;
+          renderAll();
+        }
+        closeUnitModal();
+      });
+      grid.appendChild(btn);
+    });
+    body.appendChild(grid);
+  }
+  if(!anyVisible){
+    const none=document.createElement('div');
+    none.style.cssText='padding:20px;text-align:center;color:var(--tx3);font-size:13px;';
+    none.textContent='No se encontraron unidades compatibles.';
+    body.appendChild(none);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER
+// ═══════════════════════════════════════════════════════════
+function renderAll(){
+  propagateValues();
+  const area=document.getElementById('listArea');
+  area.innerHTML='';
+  sections.forEach(sec=>area.appendChild(renderSection(sec)));
+}
+
+function renderSection(sec){
+  const wrapper=document.createElement('div');
+  wrapper.className='section-wrapper';
+  wrapper.dataset.secId=sec.id;
+
+  const header=document.createElement('div');
+  header.className='section-header';
+  header.draggable=true;
+
+  const grip=document.createElement('i');
+  grip.className='ti ti-grip-vertical section-drag-handle';
+
+  const nameEl=document.createElement('span');
+  nameEl.className='section-name';
+  nameEl.textContent=sec.name;
+  nameEl.title='Doble clic para renombrar';
+  nameEl.addEventListener('dblclick',()=>startRenameSection(sec,nameEl));
+
+  const acts=document.createElement('div'); acts.className='section-actions';
+  const addBtn=document.createElement('button'); addBtn.className='sec-btn'; addBtn.title='Agregar etiqueta';
+  addBtn.innerHTML='<i class="ti ti-plus"></i>';
+  addBtn.addEventListener('click',()=>{sec.labels.push(createLabel());renderAll();});
+  const delBtn=document.createElement('button'); delBtn.className='sec-btn'; delBtn.title='Eliminar sección';
+  delBtn.innerHTML='<i class="ti ti-trash"></i>';
+  delBtn.addEventListener('click',()=>{sections=sections.filter(s=>s.id!==sec.id);renderAll();});
+  acts.appendChild(addBtn); acts.appendChild(delBtn);
+  header.appendChild(grip); header.appendChild(nameEl); header.appendChild(acts);
+
+  setupSectionDrag(header,wrapper,sec);
+
+  const body=document.createElement('div');
+  body.className='section-body';
+  body.dataset.secId=sec.id;
+  sec.labels.forEach(lbl=>body.appendChild(renderLabel(lbl,sec)));
+  setupDropZone(body,sec);
+
+  wrapper.appendChild(header); wrapper.appendChild(body);
+  return wrapper;
+}
+
+function renderLabel(lbl,sec){
+  const item=document.createElement('div');
+  item.className='label-item';
+  item.draggable=true;
+  item.dataset.lblId=lbl.id;
+  item.dataset.secId=sec.id;
+  item.style.setProperty('--lbl-color',lbl.color||'#3535a8');
+
+  // TOP: name bar
+  const top=document.createElement('div'); top.className='label-top';
+  const dh=document.createElement('i'); dh.className='ti ti-grip-vertical label-drag-handle';
+
+  const nameSpan=document.createElement('span');
+  nameSpan.className='label-name-text'+(lbl.name?'':' empty');
+  nameSpan.textContent=lbl.name||'sin nombre';
+  nameSpan.title='Doble clic para renombrar';
+  nameSpan.addEventListener('dblclick',()=>startRenameLabel(lbl,nameSpan,item));
+
+  // Color swatch
+  const cpWrap=document.createElement('div'); cpWrap.className='color-picker-wrap';
+  const swatch=document.createElement('div');
+  swatch.className='color-swatch';
+  swatch.style.background=lbl.color||'#3535a8';
+  swatch.title='Cambiar color';
+
+  const palette=document.createElement('div'); palette.className='color-palette';
+  LABEL_COLORS.forEach(c=>{
+    const dot=document.createElement('div'); dot.className='cp-dot'+(c===lbl.color?' selected':'');
+    dot.style.background=c;
+    dot.addEventListener('click',e=>{
+      e.stopPropagation();
+      lbl.color=c;
+      item.style.setProperty('--lbl-color',c);
+      swatch.style.background=c;
+      palette.querySelectorAll('.cp-dot').forEach(d=>d.classList.remove('selected'));
+      dot.classList.add('selected');
+      palette.classList.remove('open');
+    });
+    palette.appendChild(dot);
+  });
+  swatch.addEventListener('click',e=>{
+    e.stopPropagation();
+    const wasOpen=palette.classList.contains('open');
+    document.querySelectorAll('.color-palette.open').forEach(p=>p.classList.remove('open'));
+    if(!wasOpen){
+      const r=swatch.getBoundingClientRect();
+      palette.style.top=(r.bottom+5)+'px';
+      palette.style.left=Math.max(4,r.right-130)+'px';
+      palette.classList.add('open');
+    }
+  });
+  document.addEventListener('click',()=>palette.classList.remove('open'),{capture:true,once:false});
+  cpWrap.appendChild(swatch); cpWrap.appendChild(palette);
+
+  const labelActs=document.createElement('div'); labelActs.className='label-actions';
+  const editBtn=document.createElement('button'); editBtn.className='lbl-btn'; editBtn.title='Editar fórmula';
+  editBtn.innerHTML='<i class="ti ti-pencil"></i>';
+  editBtn.addEventListener('click',()=>openLatexModal(lbl));
+  const delBtn=document.createElement('button'); delBtn.className='lbl-btn del'; delBtn.title='Eliminar';
+  delBtn.innerHTML='<i class="ti ti-x"></i>';
+  delBtn.addEventListener('click',()=>{sec.labels=sec.labels.filter(l=>l.id!==lbl.id);renderAll();});
+  labelActs.appendChild(editBtn); labelActs.appendChild(delBtn);
+
+  top.appendChild(dh); top.appendChild(nameSpan); top.appendChild(cpWrap); top.appendChild(labelActs);
+
+  // BODY: formula display
+  const body=document.createElement('div'); body.className='label-body';
+  const formula=document.createElement('div'); formula.className='label-formula';
+  const displayTex=lbl.displayLatex||lbl.latex;
+  if(displayTex){
+    try{katex.render(displayTex,formula,{throwOnError:false,displayMode:false});}
+    catch(e){formula.textContent=displayTex;}
+    // If showing a propagated value, add a small indicator
+    if(lbl.displayLatex){
+      const badge=document.createElement('span');
+      const lastEq=lbl.displayLatex.lastIndexOf('=');
+      const tail=lbl.displayLatex.slice(lastEq+1).trim();
+      // Check if fully evaluated (ends in number possibly with \text unit)
+      const isFullyEval=lbl.calcResult!=null;
+      const hasUnitConv=isFullyEval&&lbl.calcResult.displayUnit;
+      badge.title=isFullyEval
+        ?(hasUnitConv?`Resultado con conversión de unidades (vía SI)`:'Resultado calculado')
+        :'Sustitución parcial';
+      badge.style.cssText='font-size:9px;padding:1px 5px;background:var(--acl);color:var(--ac);border-radius:4px;margin-left:4px;border:1px solid var(--section-bd);flex-shrink:0;white-space:nowrap;cursor:default;';
+      badge.textContent=isFullyEval?(hasUnitConv?'= conv':'= calc'):'≈ parcial';
+      formula.appendChild(badge);
+    }
+  } else {
+    const ph=document.createElement('span'); ph.className='label-placeholder';
+    ph.textContent='sin fórmula — clic para agregar';
+    ph.style.cursor='pointer';
+    ph.addEventListener('click',()=>openLatexModal(lbl));
+    formula.appendChild(ph);
+  }
+  body.appendChild(formula);
+
+  // Unit badge
+  const unitBtn=document.createElement('button');
+  unitBtn.className='unit-badge'+(lbl.unit?' has-unit':'');
+  unitBtn.title='Unidad de medida';
+  unitBtn.innerHTML=lbl.unit
+    ?`<i class="ti ti-ruler-measure"></i>${lbl.unit}`
+    :`<i class="ti ti-ruler-measure"></i><span style="opacity:.5">unidad</span>`;
+  unitBtn.addEventListener('click',e=>{e.stopPropagation();openUnitModal(lbl.id);});
+  body.appendChild(unitBtn);
+
+  item.appendChild(top); item.appendChild(body);
+  setupLabelDrag(item,lbl,sec);
+  return item;
+}
+
+function startRenameSection(sec,nameEl){
+  const input=document.createElement('input'); input.className='section-name-input'; input.value=sec.name;
+  nameEl.replaceWith(input); input.focus(); input.select();
+  const done=()=>{sec.name=input.value.trim()||sec.name;renderAll();};
+  input.addEventListener('blur',done);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')done();if(e.key==='Escape')renderAll();});
+}
+
+function startRenameLabel(lbl,nameSpan,item){
+  const input=document.createElement('input'); input.className='label-name-input'; input.value=lbl.name;
+  nameSpan.replaceWith(input); input.focus(); input.select();
+  const done=()=>{lbl.name=input.value.trim();renderAll();};
+  input.addEventListener('blur',done);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter')done();if(e.key==='Escape')renderAll();});
+}
+
+// ═══════════════════════════════════════════════════════════
+//  DRAG AND DROP — fixed ghost approach
+// ═══════════════════════════════════════════════════════════
+let dragState = null;
+let ghostEl = null;
+
+function setupLabelDrag(el,lbl,sec){
+  el.addEventListener('dragstart',e=>{
+    dragState={type:'label',id:lbl.id,srcSecId:sec.id};
+    e.dataTransfer.effectAllowed='move';
+    // Hide original after a tick so browser can snapshot it
+    requestAnimationFrame(()=>el.classList.add('dragging'));
+  });
+  el.addEventListener('dragend',()=>{
+    el.classList.remove('dragging');
+    removeGhost();
+    document.querySelectorAll('.section-body.drag-over').forEach(b=>b.classList.remove('drag-over'));
+    dragState=null;
+  });
+}
+
+function removeGhost(){
+  if(ghostEl&&ghostEl.parentNode){ghostEl.parentNode.removeChild(ghostEl);}
+  ghostEl=null;
+}
+
+function createGhost(){
+  removeGhost();
+  ghostEl=document.createElement('div');
+  ghostEl.className='drag-ghost';
+}
+
+function setupDropZone(body,sec){
+  body.addEventListener('dragenter',e=>{
+    if(!dragState||dragState.type!=='label')return;
+    e.preventDefault();
+    body.classList.add('drag-over');
+    createGhost();
+  });
+  body.addEventListener('dragover',e=>{
+    if(!dragState||dragState.type!=='label')return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect='move';
+    if(!ghostEl)createGhost();
+    // Position ghost
+    const after=getAfterElement(body,e.clientY);
+    if(after===null){body.appendChild(ghostEl);}
+    else{body.insertBefore(ghostEl,after);}
+  });
+  body.addEventListener('dragleave',e=>{
+    if(!body.contains(e.relatedTarget)){
+      body.classList.remove('drag-over');
+      removeGhost();
+    }
+  });
+  body.addEventListener('drop',e=>{
+    e.preventDefault();
+    body.classList.remove('drag-over');
+    if(!dragState||dragState.type!=='label')return;
+
+    const srcSec=sections.find(s=>s.id===dragState.srcSecId);
+    const tgtSec=sec;
+    if(!srcSec)return;
+    const lbl=srcSec.labels.find(l=>l.id===dragState.id);
+    if(!lbl)return;
+
+    // Determine insert index using ghost position
+    let insertIdx=tgtSec.labels.length;
+    if(ghostEl&&ghostEl.parentNode===body){
+      const siblings=[...body.children].filter(c=>c!==ghostEl&&c.dataset.lblId);
+      const ghostIdx=[...body.children].indexOf(ghostEl);
+      let count=0;
+      for(const ch of body.children){
+        if(ch===ghostEl)break;
+        if(ch.dataset.lblId)count++;
+      }
+      // Adjust if moving within same section
+      if(srcSec.id===tgtSec.id){
+        const srcIdx=tgtSec.labels.findIndex(l=>l.id===dragState.id);
+        insertIdx=count>(srcIdx)?count-1:count;
+      } else {
+        insertIdx=count;
+      }
+    }
+
+    srcSec.labels=srcSec.labels.filter(l=>l.id!==dragState.id);
+    // Adjust index for same-section moves already done above
+    tgtSec.labels.splice(insertIdx,0,lbl);
+
+    removeGhost();
+    dragState=null;
+    renderAll();
+  });
+}
+
+function getAfterElement(container,y){
+  const els=[...container.querySelectorAll('.label-item:not(.dragging)')];
+  return els.reduce((closest,child)=>{
+    const box=child.getBoundingClientRect();
+    const offset=y-box.top-box.height/2;
+    if(offset<0&&offset>closest.offset)return{offset,element:child};
+    return closest;
+  },{offset:Number.NEGATIVE_INFINITY}).element;
+}
+
+// Section drag
+function setupSectionDrag(handle,wrapper,sec){
+  handle.addEventListener('dragstart',e=>{
+    dragState={type:'section',id:sec.id};
+    wrapper.style.opacity='0.45';
+    e.dataTransfer.effectAllowed='move';
+  });
+  handle.addEventListener('dragend',()=>{
+    wrapper.style.opacity='';
+    dragState=null;
+    renderAll();
+  });
+  wrapper.addEventListener('dragover',e=>{
+    if(!dragState||dragState.type!=='section'||dragState.id===sec.id)return;
+    e.preventDefault();
+    const rect=wrapper.getBoundingClientRect();
+    const mid=rect.top+rect.height/2;
+    const srcIdx=sections.findIndex(s=>s.id===dragState.id);
+    const tgtIdx=sections.findIndex(s=>s.id===sec.id);
+    if(srcIdx<0||tgtIdx<0)return;
+    const[moved]=sections.splice(srcIdx,1);
+    const adj=tgtIdx>srcIdx?tgtIdx-1:tgtIdx;
+    const ins=e.clientY<mid?adj:adj+1;
+    sections.splice(Math.min(ins,sections.length),0,moved);
+    renderAll();
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ADD
+// ═══════════════════════════════════════════════════════════
+function addSection(){
+  const sec=createSection('Nueva Sección');
+  sec.labels.push(createLabel());
+  sections.push(sec);
+  renderAll();
+  setTimeout(()=>{
+    const el=document.querySelector(`[data-sec-id="${sec.id}"] .section-name`);
+    if(el)el.dispatchEvent(new MouseEvent('dblclick'));
+  },50);
+}
+function addLabelToLast(){
+  if(!sections.length)addSection();
+  else{sections[sections.length-1].labels.push(createLabel());renderAll();}
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MENU
+// ═══════════════════════════════════════════════════════════
+function toggleMenu(id){
+  const item=document.getElementById(id);
+  const dd=item.querySelector('.menu-dropdown');
+  const btn=item.querySelector('.menu-btn');
+  const wasOpen=dd.classList.contains('open');
+  closeAllMenus();
+  if(!wasOpen){dd.classList.add('open');btn.classList.add('open');}
+}
+function closeAllMenus(){
+  document.querySelectorAll('.menu-dropdown.open').forEach(d=>d.classList.remove('open'));
+  document.querySelectorAll('.menu-btn.open').forEach(b=>b.classList.remove('open'));
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu-item'))closeAllMenus();});
+function menuAction(a){closeAllMenus();alert(a==='cargar'?'Cargar: próximamente.':'Guardar: próximamente.');}
+function openAbout(){document.getElementById('aboutModal').classList.add('open');}
+function closeAbout(){document.getElementById('aboutModal').classList.remove('open');}
+
+function showFormulaError(msg){
+  let errEl=document.getElementById('formulaError');
+  if(!errEl){
+    errEl=document.createElement('div');
+    errEl.id='formulaError';
+    errEl.style.cssText='color:#c0392b;font-size:12px;margin-top:6px;padding:5px 9px;background:#ffeaea;border-radius:6px;border:1px solid #f5b8b8;';
+    const acts=document.querySelector('.editor-acts');
+    acts.parentNode.insertBefore(errEl,acts);
+  }
+  errEl.textContent=msg;
+  errEl.style.display='block';
+  setTimeout(()=>{if(errEl)errEl.style.display='none';},3000);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SI CONVERSION TABLE
+//  For each unit symbol: factor to multiply to reach SI base unit.
+//  SI base units: m, kg, s, A, K, mol, cd
+//  Derived: N=kg·m/s², J=kg·m²/s², W=kg·m²/s³, Pa=kg/(m·s²), etc.
+// ═══════════════════════════════════════════════════════════
+const TO_SI = {
+  // Length → m
+  'm':1,'km':1e3,'cm':1e-2,'mm':1e-3,'μm':1e-6,'nm':1e-9,'pm':1e-12,
+  'Å':1e-10,'in':0.0254,'ft':0.3048,'yd':0.9144,'mi':1609.344,'nmi':1852,
+  // Mass → kg
+  'kg':1,'g':1e-3,'mg':1e-6,'μg':1e-9,'t':1e3,'u':1.66053906660e-27,
+  'lb':0.45359237,'oz':0.028349523,'ton':907.18474,'st':6.35029318,'gr':6.479891e-5,
+  // Time → s
+  's':1,'ms':1e-3,'μs':1e-6,'ns':1e-9,'min':60,'h':3600,'d':86400,
+  'wk':604800,'mo':2629800,'yr':31557600,
+  // Velocity → m/s
+  'm/s':1,'km/h':1/3.6,'km/s':1e3,'mph':0.44704,'ft/s':0.3048,'kn':0.514444,
+  // Acceleration → m/s²
+  'm/s²':1,'ft/s²':0.3048,'Gal':0.01,
+  // Force → N = kg·m/s²
+  'N':1,'kN':1e3,'MN':1e6,'dyn':1e-5,'lbf':4.44822,'kgf':9.80665,'pdl':0.138255,
+  // Energy / Work → J = kg·m²/s²
+  'J':1,'kJ':1e3,'MJ':1e6,'GJ':1e9,'cal':4.184,'kcal':4184,'eV':1.602176634e-19,
+  'keV':1.602176634e-16,'MeV':1.602176634e-13,'GeV':1.602176634e-10,
+  'erg':1e-7,'BTU':1055.06,'ft·lbf':1.35582,'kWh':3.6e6,'Wh':3600,
+  // Power → W = kg·m²/s³
+  'W':1,'kW':1e3,'MW':1e6,'GW':1e9,'mW':1e-3,'hp':745.69987,'PS':735.49875,
+  'BTU/h':0.29307107,
+  // Pressure → Pa = kg/(m·s²)
+  'Pa':1,'kPa':1e3,'MPa':1e6,'GPa':1e9,'bar':1e5,'mbar':100,
+  'atm':101325,'mmHg':133.322,'Torr':133.322,'psi':6894.76,'ksi':6894760,'inHg':3386.39,
+  // Temperature → K (offset handled separately)
+  'K':1,'°C':'offset_C','°F':'offset_F','°R':5/9,
+  // Electric current → A
+  'A':1,'mA':1e-3,'μA':1e-6,'kA':1e3,
+  // Voltage → V = kg·m²/(A·s³)
+  'V':1,'mV':1e-3,'μV':1e-6,'kV':1e3,'MV':1e6,
+  // Resistance → Ω
+  'Ω':1,'mΩ':1e-3,'kΩ':1e3,'MΩ':1e6,'GΩ':1e9,
+  // Charge → C = A·s
+  'C':1,'mC':1e-3,'μC':1e-6,'nC':1e-9,'Ah':3600,'mAh':3.6,
+  // Frequency → Hz = 1/s
+  'Hz':1,'kHz':1e3,'MHz':1e6,'GHz':1e9,'THz':1e12,'rpm':1/60,'rad/s':1,
+  // Area → m²
+  'm²':1,'cm²':1e-4,'mm²':1e-6,'km²':1e6,'ha':1e4,'a':100,
+  'in²':6.4516e-4,'ft²':0.09290304,'yd²':0.83612736,'mi²':2589988.11,'ac':4046.8564,
+  // Volume → m³
+  'm³':1,'cm³':1e-6,'mm³':1e-9,'L':1e-3,'mL':1e-6,'μL':1e-9,'dL':1e-4,
+  'ft³':0.0283168,'in³':1.6387e-5,'gal':3.78541e-3,'qt':9.4635e-4,'pt':4.7318e-4,
+  'fl oz':2.9574e-5,'gal UK':4.54609e-3,'bbl':0.158987,
+  // Density → kg/m³
+  'kg/m³':1,'g/cm³':1e3,'g/L':1,'kg/L':1e3,'lb/ft³':16.0185,'lb/in³':27679.9,
+  // Amount → mol
+  'mol':1,'mmol':1e-3,'μmol':1e-6,'kmol':1e3,
+  // Angle → rad
+  'rad':1,'mrad':1e-3,'°':Math.PI/180,"'":(Math.PI/180)/60,'"':(Math.PI/180)/3600,
+  'rev':2*Math.PI,'grad':Math.PI/200,
+};
+
+// Convert a value from a given unit to its SI base value.
+// Returns null if unit is unknown or temperature offset (handled separately).
+function toSI(value, unit){
+  if(!unit) return value; // dimensionless
+  const f=TO_SI[unit];
+  if(f===undefined) return null;
+  if(typeof f==='string'){
+    // Temperature offset conversions
+    if(f==='offset_C') return value+273.15;
+    if(f==='offset_F') return (value-32)*5/9+273.15;
+    return null;
+  }
+  return value*f;
+}
+
+// Convert a value from SI back to a target unit.
+function fromSI(value_si, unit){
+  if(!unit) return value_si;
+  const f=TO_SI[unit];
+  if(f===undefined) return null;
+  if(typeof f==='string'){
+    if(f==='offset_C') return value_si-273.15;
+    if(f==='offset_F') return (value_si-273.15)*9/5+32;
+    return null;
+  }
+  return value_si/f;
+}
+
+// Format a number nicely: avoid too many decimals, use sci notation for tiny/huge
+function fmtNum(n){
+  if(!isFinite(n)) return String(n);
+  const abs=Math.abs(n);
+  if(abs===0) return '0';
+  if(abs>=1e-3&&abs<1e7){
+    // Fixed with up to 6 sig figs
+    const s=parseFloat(n.toPrecision(6)).toString();
+    return s;
+  }
+  // Scientific notation
+  return n.toExponential(4).replace('e+','\\times 10^{').replace('e-','\\times 10^{-').replace(/\{(-?\d+)/,'$&}');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  VALUE PROPAGATION  (unit-aware)
+//  Pass 1: collect numeric assignments, convert to SI
+//  Pass 2: substitute SI values, evaluate, convert result back
+//  Stored lhs/rhs are NEVER mutated — only displayLatex is set.
+// ═══════════════════════════════════════════════════════════
+function propagateValues(){
+  const allLabels=[];
+  for(const sec of sections) for(const lbl of sec.labels) allLabels.push(lbl);
+  for(const lbl of allLabels){ lbl.displayLatex=null; lbl.calcResult=null; }
+
+  // Pass 1 — collect every simple assignment: single letter = number
+  // Store both raw value and SI value
+  const knownVars={}; // varName → { raw, si, unit }
+  for(const lbl of allLabels){
+    const lhsClean=(lbl.lhs||'').trim();
+    const rhsClean=(lbl.rhs||'').trim();
+    if(/^[a-zA-Z_][\w]*$/.test(lhsClean)){
+      const num=tryParseNumber(rhsClean);
+      if(num!==null){
+        const siVal=toSI(num, lbl.unit||'');
+        knownVars[lhsClean]={
+          raw:num,
+          si:(siVal!==null)?siVal:num,
+          unit:lbl.unit||''
+        };
+      }
+    }
+  }
+
+  if(!Object.keys(knownVars).length) return;
+
+  // Build a simple map of var → SI value for substitution
+  const siMap={};
+  for(const[k,v]of Object.entries(knownVars)) siMap[k]=v.si;
+
+  // Pass 2 — apply to every label that isn't itself a pure assignment
+  for(const lbl of allLabels){
+    const lhsClean=(lbl.lhs||'').trim();
+    const rhsClean=(lbl.rhs||'').trim();
+
+    // Skip pure numeric sources
+    if(/^[a-zA-Z_][\w]*$/.test(lhsClean)&&tryParseNumber(rhsClean)!==null) continue;
+    if(!lbl.rhs) continue;
+
+    const substituted=substituteVars(lbl.rhs, siMap);
+    if(substituted===lbl.rhs) continue;
+
+    const siResult=tryEvalExpression(substituted);
+    if(siResult!==null){
+      // Try to convert back from SI to the label's target unit
+      let displayValue=siResult;
+      let displayUnit=lbl.unit||'';
+
+      // ── Auto-assign unit when none set ──────────────────────
+      if(!displayUnit){
+        const autoUnit=inferSIUnit(lbl, knownVars);
+        if(autoUnit){
+          // Assign permanently so badge and button update
+          lbl.unit=autoUnit;
+          displayUnit=autoUnit;
+        }
+      }
+
+      if(displayUnit){
+        const converted=fromSI(siResult, displayUnit);
+        if(converted!==null){
+          displayValue=converted;
+        } else {
+          displayUnit='';
+        }
+      }
+
+      const numStr=fmtNum(displayValue);
+      const unitStr=displayUnit?`\\,\\text{${displayUnit}}`:'';
+
+      // Build substitution steps for display: show which values were used
+      // e.g. b = ac = (8\,\text{cm})(9\,\text{N}) = 0.72\,\text{J}
+      const stepsLatex=buildStepsLatex(lbl.rhs, knownVars);
+
+      lbl.calcResult={siResult,displayValue,displayUnit};
+
+      if(stepsLatex && stepsLatex!==lbl.rhs){
+        lbl.displayLatex=`${lhsClean}=${lbl.rhs}=${stepsLatex}=${numStr}${unitStr}`;
+      } else {
+        lbl.displayLatex=`${lhsClean}=${lbl.rhs}=${numStr}${unitStr}`;
+      }
+    } else {
+      // Partial substitution — show raw substitution without units
+      const substitutedRaw=substituteVars(lbl.rhs, Object.fromEntries(
+        Object.entries(knownVars).map(([k,v])=>[k,v.raw])
+      ));
+      if(substitutedRaw!==lbl.rhs){
+        lbl.displayLatex=`${lhsClean}=${lbl.rhs}=${substitutedRaw}`;
+      }
+    }
+  }
+}
+
+// Build a "steps" LaTeX string showing substituted values WITH their units
+// e.g. for rhs "ac" with a=8cm, c=9N → "(8\,\text{cm})(9\,\text{N})"
+function buildStepsLatex(rhs, knownVars){
+  const varSet=new Set(Object.keys(knownVars));
+  let out='';
+  let i=0;
+  let anySubstituted=false;
+  while(i<rhs.length){
+    const ch=rhs[i];
+    if(ch==='\\'){
+      out+=ch; i++;
+      while(i<rhs.length&&/[a-zA-Z]/.test(rhs[i])){ out+=rhs[i]; i++; }
+    } else if(/[a-zA-Z]/.test(ch)&&varSet.has(ch)){
+      const v=knownVars[ch];
+      const numStr=fmtNum(v.raw);
+      const unitStr=v.unit?`\\,\\text{${v.unit}}`:'';
+      // Wrap in parens if has unit (avoids ambiguity)
+      if(v.unit){
+        out+=`(${numStr}${unitStr})`;
+      } else {
+        out+=numStr;
+      }
+      anySubstituted=true;
+      i++;
+    } else {
+      out+=ch; i++;
+    }
+  }
+  return anySubstituted?out:rhs;
+}
+
+// ── Preferred SI unit for each dimension (for auto-assignment) ──────────────
+const DIM_TO_SI_UNIT = {
+  // Build from CAT_DIMENSIONS: pick the canonical SI base unit
+  // Key = canonical dim string (sorted canonical form handled by dimsEqual)
+};
+// We populate this lazily on first call via a lookup table:
+const _DIM_PREFERRED = {
+  'L':       'm',
+  'M':       'kg',
+  'T':       's',
+  'I':       'A',
+  'THETA':   'K',
+  'N':       'mol',
+  'J':       'cd',
+  'ANGLE':   'rad',
+  'L/T':     'm/s',
+  'L/T2':    'm/s²',
+  'M*L/T2':  'N',
+  'M*L2/T2': 'J',
+  'M*L2/T3': 'W',
+  'M/L3':    'kg/m³',
+  'L2':      'm²',
+  'L3':      'm³',
+  'L3/T':    'm³/s',
+  'M/(L*T2)':'Pa',
+  'T*I':     'C',
+  'M*L2/(T3*I)': 'V',
+  'M*L2/(T3*I2)':'Ω',
+  'T4*I2/(M*L2)':'F',
+  'M*L2/(T2*I2)':'H',
+  '1/T':     'Hz',
+  'M/(L*T)': 'Pa·s',
+};
+
+// Given a label and the knownVars map, infer what SI unit to auto-assign.
+// RULE: only infer if ALL variables in the rhs have an explicit user-assigned unit.
+// If any variable is dimensionless (no unit), return null — no auto-assignment.
+function inferSIUnit(lbl, knownVars){
+  // Build varDimMap ONLY from variables that have an explicit unit assigned by the user.
+  // Do NOT fall back to VAR_DIM — that causes false positives like a*b → m/s² when
+  // a and b are just plain numbers without units.
+  const varDimMap={};
+  for(const[k,v]of Object.entries(knownVars)){
+    if(v.unit){
+      const d=unitDimension(v.unit);
+      if(d) varDimMap[k]=d;
+    }
+    // If v.unit is empty, we deliberately do NOT add anything — that variable is
+    // dimensionless and its presence makes the whole expression dimensionless.
+  }
+
+  // Collect the set of plain letters referenced in rhs (outside \commands)
+  const rhs=(lbl.rhs||'').trim();
+  const referencedVars=collectRhsVars(rhs);
+
+  // If any referenced variable has no unit assigned, we cannot determine dimension
+  for(const v of referencedVars){
+    if(knownVars[v]!==undefined && !knownVars[v].unit) return null;
+  }
+
+  const dim=analyseLatexDimension(rhs, varDimMap);
+  if(!dim||dim==='ADIM') return null;
+
+  // Try to match against _DIM_PREFERRED using dimsEqual
+  for(const[dimStr,unit]of Object.entries(_DIM_PREFERRED)){
+    const d=parseDimStr(dimStr);
+    if(d&&dimsEqual(dim,d)) return unit;
+  }
+
+  // Fallback: scan CAT_DIMENSIONS for a match
+  for(const[catName,catDimStr]of Object.entries(CAT_DIMENSIONS)){
+    if(!catDimStr) continue;
+    const catDim=parseDimStr(catDimStr);
+    if(catDim&&dimsEqual(dim,catDim)){
+      const cat=UNIT_CATS.find(c=>c.cat===catName);
+      if(cat){
+        const siUnit=cat.units.find(u=>u.sys==='SI');
+        if(siUnit) return siUnit.sym;
+        return cat.units[0].sym;
+      }
+    }
+  }
+  return null;
+}
+
+// Collect all single-letter variable references in a LaTeX rhs string,
+// skipping letters inside \commands.
+function collectRhsVars(rhs){
+  const vars=new Set();
+  let i=0;
+  while(i<rhs.length){
+    const ch=rhs[i];
+    if(ch==='\\'){
+      i++;
+      while(i<rhs.length&&/[a-zA-Z]/.test(rhs[i])) i++;
+    } else if(/[a-zA-Z]/.test(ch)){
+      vars.add(ch);
+      i++;
+    } else {
+      i++;
+    }
+  }
+  return vars;
+}
+// Handles standalone tokens AND implicit-multiplication cases like mv^{2}
+// where the variable letter may be directly adjacent to other letters.
+// Never replaces letters inside LaTeX commands (\frac, \Delta, etc.)
+function substituteVars(rhs, vars){
+  const varSet=new Set(Object.keys(vars));
+  let result=rhs;
+
+  // We tokenise the LaTeX string character by character, replacing lone
+  // variable letters that are NOT part of a \command sequence.
+  // A letter is "part of a command" if it's preceded (possibly through a run
+  // of letters) by a backslash.
+  let out='';
+  let i=0;
+  while(i<result.length){
+    const ch=result[i];
+    if(ch==='\\'){
+      // Consume backslash + following letters as a command token — never substitute
+      out+=ch; i++;
+      while(i<result.length&&/[a-zA-Z]/.test(result[i])){ out+=result[i]; i++; }
+    } else if(/[a-zA-Z]/.test(ch)&&varSet.has(ch)){
+      // Candidate for substitution.
+      // Check that it's not the middle of a multi-letter word that isn't a command.
+      // In LaTeX, plain adjacent letters are implicit multiplication (e.g. mv² = m·v²),
+      // so each standalone letter should be substituted individually.
+      // We only skip if this letter is part of a run that forms a LaTeX keyword
+      // already consumed above (backslash already handled).
+      out+=String(vars[ch]); i++;
+    } else {
+      out+=ch; i++;
+    }
+  }
+  return out;
+}
+
+// Try to parse a LaTeX number string to a JS number
+function tryParseNumber(tex){
+  // Strip LaTeX whitespace commands
+  const clean=tex.replace(/\\[,;!quad ]+/g,'').replace(/\s+/g,'').trim();
+  const n=Number(clean);
+  if(!isNaN(n)&&clean!=='') return n;
+  return null;
+}
+
+// Try to evaluate a simplified arithmetic expression (no unresolved variables).
+// Converts \frac{a}{b} → (a)/(b) and \sqrt{x} → Math.sqrt(x) before evaluating.
+function tryEvalExpression(rhs){
+  let expr=rhs;
+  // Expand \frac{num}{den} → (num)/(den)  — handle nested braces simply
+  let prev='';
+  while(expr!==prev){
+    prev=expr;
+    expr=expr.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,'($1)/($2)');
+  }
+  // Expand \sqrt{x} → Math.sqrt(x)
+  expr=expr.replace(/\\sqrt\{([^{}]*)\}/g,'Math.sqrt($1)');
+  // Strip remaining LaTeX whitespace/spacing commands and braces
+  expr=expr.replace(/\\[,;! ]+/g,'').replace(/[{}]/g,'').replace(/\s+/g,'');
+  // If any backslash remains, still has unresolved LaTeX
+  if(expr.includes('\\')) return null;
+  // Insert * for implicit multiplication: )(  )digit  digit(
+  expr=expr.replace(/\)\(/g,')*(');
+  expr=expr.replace(/\)([0-9])/g,')*$1');
+  expr=expr.replace(/([0-9])\(/g,'$1*(');
+  // Allow digits, operators, parens, dot, and Math.sqrt
+  if(!/^[0-9+\-*/().^ MathsqrE]+$/.test(expr)) return null;
+  expr=expr.replace(/\^/g,'**');
+  try{
+    const result=Function('"use strict";return ('+expr+')')();
+    if(typeof result==='number'&&isFinite(result)){
+      return Math.round(result*1e10)/1e10;
+    }
+  }catch(e){}
+  return null;
+}
+
+// ───────────────────────────────────────────────────────────
+function openLatexModal(lbl){
+  editingLabelId=lbl.id;
+  // Clear and optionally pre-load existing
+  clearEditor();
+  // If there's existing latex, show hint in renderOut
+  if(lbl.latex){
+    const ro=document.getElementById('renderOut');
+    try{katex.render(lbl.latex,ro,{throwOnError:false,displayMode:true});}catch(e){ro.textContent=lbl.latex;}
+    document.getElementById('latexOut').textContent='← fórmula anterior';
+  }
+  document.getElementById('latexModal').classList.add('open');
+  setTimeout(()=>canvas.focus(),80);
+}
+function closeLatexModal(){
+  editingLabelId=null;
+  document.getElementById('latexModal').classList.remove('open');
+  const errEl=document.getElementById('formulaError');
+  if(errEl) errEl.style.display='none';
+}
+document.getElementById('btnAccept').addEventListener('click',()=>{
+  if(editingLabelId==null)return;
+  const tex=seqTex(root);
+
+  // Validate: must contain = with something on both sides
+  const eqIdx=tex.indexOf('=');
+  if(eqIdx<0){
+    showFormulaError('La fórmula debe contener un signo =');
+    return;
+  }
+  const lhsTex=tex.slice(0,eqIdx).trim();
+  const rhsTex=tex.slice(eqIdx+1).trim();
+  if(!lhsTex){
+    showFormulaError('Debe haber algo a la izquierda del =');
+    return;
+  }
+  if(!rhsTex){
+    showFormulaError('Debe haber algo a la derecha del =');
+    return;
+  }
+
+  for(const sec of sections){
+    const lbl=sec.labels.find(l=>l.id===editingLabelId);
+    if(lbl){
+      lbl.latex=tex;
+      lbl.lhs=lhsTex;
+      lbl.rhs=rhsTex;
+      break;
+    }
+  }
+  closeLatexModal();
+  propagateValues();
+  renderAll();
+});
+// latexModal does NOT close on outside click — user must use Cancel or Accept
+document.getElementById('aboutModal').addEventListener('click',e=>{
+  if(e.target===document.getElementById('aboutModal'))closeAbout();
+});
+
+// ═══════════════════════════════════════════════════════════
+//  LATEX ENGINE
+// ═══════════════════════════════════════════════════════════
+let root=[],cursor={seq:null,pos:0},undoStack=[],_id=0;
+cursor.seq=root;
+function uid(){return ++_id;}
+function atom(sym,tex){return{kind:'atom',id:uid(),sym,tex};}
+function node(type,slotDefs){
+  const slots={};
+  slotDefs.forEach(({name,hint})=>{slots[name]={seq:[],hint};});
+  return{kind:'node',id:uid(),type,slots,slotOrder:slotDefs.map(s=>s.name)};
+}
+function mkFrac(){return node('frac',[{name:'num',hint:'num'},{name:'den',hint:'den'}]);}
+function mkPow(){return node('pow',[{name:'base',hint:'base'},{name:'exp',hint:'exp'}]);}
+function mkSub(){return node('sub',[{name:'base',hint:'base'},{name:'sub',hint:'sub'}]);}
+function mkSqrt(){return node('sqrt',[{name:'body',hint:'radicando'}]);}
+function mkNrt(){return node('nrt',[{name:'n',hint:'n'},{name:'body',hint:'radicando'}]);}
+function mkAbs(){return node('abs',[{name:'body',hint:'expr'}]);}
+function mkParen(){return node('paren',[{name:'body',hint:'expr'}]);}
+function mkSum(){return node('sum',[{name:'from',hint:'inicio'},{name:'to',hint:'fin'},{name:'body',hint:'expr'}]);}
+function mkProd(){return node('prod',[{name:'from',hint:'inicio'},{name:'to',hint:'fin'},{name:'body',hint:'expr'}]);}
+function mkInt(){return node('int',[{name:'from',hint:'a'},{name:'to',hint:'b'},{name:'body',hint:'f(x)'},{name:'dv',hint:'x'}]);}
+function mkLim(){return node('lim',[{name:'var',hint:'x'},{name:'to',hint:'valor'},{name:'body',hint:'f(x)'}]);}
+function mkDdx(){return node('ddx',[{name:'fx',hint:'f(x)'},{name:'v',hint:'x'}]);}
+function mkPdx(){return node('pdx',[{name:'fx',hint:'f'},{name:'v',hint:'x'}]);}
+function mkVec(){return node('vec',[{name:'body',hint:'v'}]);}
+function mkBar(){return node('bar',[{name:'body',hint:'x'}]);}
+function mkBinom(){return node('binom',[{name:'n',hint:'n'},{name:'k',hint:'k'}]);}
+function mkMat(r,c){const d=[];for(let i=0;i<r;i++)for(let j=0;j<c;j++)d.push({name:`r${i}c${j}`,hint:`${i},${j}`});const n=node('mat',d);n.rows=r;n.cols=c;return n;}
+function seqTex(seq){return seq.map(itemTex).join('');}
+function slotTex(n,name){const s=seqTex(n.slots[name].seq);return s||'\\square';}
+function itemTex(it){
+  if(it.kind==='atom')return it.tex;
+  const n=it;
+  switch(n.type){
+    case 'frac':return`\\frac{${slotTex(n,'num')}}{${slotTex(n,'den')}}`;
+    case 'pow':return`${slotTex(n,'base')}^{${slotTex(n,'exp')}}`;
+    case 'sub':return`${slotTex(n,'base')}_{${slotTex(n,'sub')}}`;
+    case 'sqrt':return`\\sqrt{${slotTex(n,'body')}}`;
+    case 'nrt':return`\\sqrt[${slotTex(n,'n')}]{${slotTex(n,'body')}}`;
+    case 'abs':return`\\left|${slotTex(n,'body')}\\right|`;
+    case 'paren':return`\\left(${slotTex(n,'body')}\\right)`;
+    case 'sum':return`\\sum_{${slotTex(n,'from')}}^{${slotTex(n,'to')}}${slotTex(n,'body')}`;
+    case 'prod':return`\\prod_{${slotTex(n,'from')}}^{${slotTex(n,'to')}}${slotTex(n,'body')}`;
+    case 'int':return`\\int_{${slotTex(n,'from')}}^{${slotTex(n,'to')}}${slotTex(n,'body')}\\,d${slotTex(n,'dv')}`;
+    case 'lim':return`\\lim_{${slotTex(n,'var')}\\to ${slotTex(n,'to')}}${slotTex(n,'body')}`;
+    case 'ddx':return`\\frac{d\\,${slotTex(n,'fx')}}{d\\,${slotTex(n,'v')}}`;
+    case 'pdx':return`\\frac{\\partial ${slotTex(n,'fx')}}{\\partial ${slotTex(n,'v')}}`;
+    case 'vec':return`\\vec{${slotTex(n,'body')}}`;
+    case 'bar':return`\\bar{${slotTex(n,'body')}}`;
+    case 'binom':return`\\binom{${slotTex(n,'n')}}{${slotTex(n,'k')}}`;
+    case 'mat':{const rows=[];for(let r=0;r<n.rows;r++){const cols=[];for(let c=0;c<n.cols;c++)cols.push(slotTex(n,`r${r}c${c}`));rows.push(cols.join(' & '));}return`\\begin{pmatrix}${rows.join('\\\\')}\\end{pmatrix}`;}
+    default:return'';
+  }
+}
+function findParent(tgt,search){
+  for(let i=0;i<search.length;i++){
+    const it=search[i];
+    if(it.kind==='node'){for(const name of it.slotOrder){const s=it.slots[name].seq;if(s===tgt)return{node:it,slotName:name,parentSeq:search,nodeIdx:i};const d=findParent(tgt,s);if(d)return d;}}
+  }return null;
+}
+function moveRight(){const{seq,pos}=cursor;if(pos<seq.length){const it=seq[pos];if(it.kind==='node'&&it.slotOrder.length>0){cursor.seq=it.slots[it.slotOrder[0]].seq;cursor.pos=0;return;}cursor.pos++;return;}const par=findParent(seq,root);if(!par)return;const{node:pNode,slotName,parentSeq,nodeIdx}=par;const order=pNode.slotOrder;const si=order.indexOf(slotName);if(si<order.length-1){cursor.seq=pNode.slots[order[si+1]].seq;cursor.pos=0;}else{cursor.seq=parentSeq;cursor.pos=nodeIdx+1;}}
+function moveLeft(){const{seq,pos}=cursor;if(pos>0){const it=seq[pos-1];if(it.kind==='node'&&it.slotOrder.length>0){const last=it.slotOrder[it.slotOrder.length-1];const s=it.slots[last].seq;cursor.seq=s;cursor.pos=s.length;return;}cursor.pos--;return;}const par=findParent(seq,root);if(!par)return;const{node:pNode,slotName,parentSeq,nodeIdx}=par;const order=pNode.slotOrder;const si=order.indexOf(slotName);if(si>0){const p=pNode.slots[order[si-1]].seq;cursor.seq=p;cursor.pos=p.length;}else{cursor.seq=parentSeq;cursor.pos=nodeIdx;}}
+function insert(item){saveUndo();cursor.seq.splice(cursor.pos,0,item);cursor.pos++;if(item.kind==='node'&&item.slotOrder.length>0){cursor.seq=item.slots[item.slotOrder[0]].seq;cursor.pos=0;}rerender();}
+function backspace(){const{seq,pos}=cursor;if(pos>0){saveUndo();seq.splice(pos-1,1);cursor.pos--;rerender();return;}const par=findParent(seq,root);if(par){const{node:pNode,slotName,parentSeq,nodeIdx}=par;const order=pNode.slotOrder;const si=order.indexOf(slotName);if(si>0){const p=pNode.slots[order[si-1]].seq;cursor.seq=p;cursor.pos=p.length;}else{cursor.seq=parentSeq;cursor.pos=nodeIdx;}rerender();}}
+function saveUndo(){undoStack.push(JSON.parse(JSON.stringify(root)));if(undoStack.length>80)undoStack.shift();}
+function undo(){if(!undoStack.length)return;root=undoStack.pop();cursor={seq:root,pos:root.length};rerender();}
+function clearEditor(){undoStack=[];root=[];cursor={seq:root,pos:0};rerender();}
+
+const canvas=document.getElementById('canvas');
+function rerender(){canvas.innerHTML='';renderSeq(root,canvas,root===cursor.seq,cursor.pos);updateOutput();}
+function renderSeq(seq,parent,isCur,curPos){seq.forEach((it,i)=>{if(isCur&&i===curPos)parent.appendChild(mkCurEl());parent.appendChild(renderItem(it,seq,i));});if(isCur&&curPos>=seq.length)parent.appendChild(mkCurEl());}
+function mkCurEl(){const c=document.createElement('span');c.className='cur';return c;}
+function renderItem(it,parentSeq,idx){if(it.kind==='atom'){const sp=document.createElement('span');sp.className='nd-text';sp.textContent=it.sym;sp.addEventListener('click',e=>{e.stopPropagation();cursor.seq=parentSeq;cursor.pos=idx+1;rerender();});return sp;}return renderNode(it,parentSeq,idx);}
+function renderNode(n,parentSeq,idx){
+  const wrap=document.createElement('span');wrap.dataset.nid=n.id;
+  switch(n.type){
+    case 'frac':{const f=document.createElement('span');f.className='frac';const num=document.createElement('span');num.className='frac-num';const den=document.createElement('span');den.className='frac-den';renderSlotInto(n,'num',num);renderSlotInto(n,'den',den);f.appendChild(num);f.appendChild(den);wrap.appendChild(f);break;}
+    case 'pow':{const pw=document.createElement('span');pw.className='pow-wrap';const base=document.createElement('span');renderSlotInto(n,'base',base);const exp=document.createElement('span');exp.className='pow-exp';renderSlotInto(n,'exp',exp);pw.appendChild(base);pw.appendChild(exp);wrap.appendChild(pw);break;}
+    case 'sub':{const sw=document.createElement('span');sw.className='sub-wrap';const base=document.createElement('span');renderSlotInto(n,'base',base);const sub=document.createElement('span');sub.className='sub-sub';renderSlotInto(n,'sub',sub);sw.appendChild(base);sw.appendChild(sub);wrap.appendChild(sw);break;}
+    case 'sqrt':{const sw=document.createElement('span');sw.className='sqrt-wrap';const rad=document.createElement('span');rad.className='sqrt-radical';rad.textContent='√';const body=document.createElement('span');body.className='sqrt-body';renderSlotInto(n,'body',body);sw.appendChild(rad);sw.appendChild(body);wrap.appendChild(sw);break;}
+    case 'nrt':{const nw=document.createElement('span');nw.className='sqrt-wrap';const nn=document.createElement('sup');nn.className='nroot-n';renderSlotInto(n,'n',nn);const rad=document.createElement('span');rad.className='sqrt-radical';rad.textContent='√';const body=document.createElement('span');body.className='sqrt-body';renderSlotInto(n,'body',body);nw.appendChild(nn);nw.appendChild(rad);nw.appendChild(body);wrap.appendChild(nw);break;}
+    case 'abs':{const aw=document.createElement('span');aw.style.cssText='display:inline-flex;align-items:center;vertical-align:middle;';const b1=document.createElement('span');b1.className='abs-bar';const b2=document.createElement('span');b2.className='abs-bar';const body=document.createElement('span');renderSlotInto(n,'body',body);aw.appendChild(b1);aw.appendChild(body);aw.appendChild(b2);wrap.appendChild(aw);break;}
+    case 'paren':{const pw=document.createElement('span');pw.style.cssText='display:inline-flex;align-items:center;vertical-align:middle;';const lp=document.createElement('span');lp.textContent='(';lp.style.fontSize='1.1em';const rp=document.createElement('span');rp.textContent=')';rp.style.fontSize='1.1em';const body=document.createElement('span');renderSlotInto(n,'body',body);pw.appendChild(lp);pw.appendChild(body);pw.appendChild(rp);wrap.appendChild(pw);break;}
+    case 'sum':case 'prod':{const sym=n.type==='sum'?'∑':'∏';const bw=document.createElement('span');bw.className='bigop';const top=document.createElement('span');top.className='bigop-limit';const symEl=document.createElement('span');symEl.className='bigop-sym';symEl.textContent=sym;const bot=document.createElement('span');bot.className='bigop-limit';renderSlotInto(n,'to',top);bw.appendChild(top);bw.appendChild(symEl);renderSlotInto(n,'from',bot);bw.appendChild(bot);const body=document.createElement('span');body.style.display='inline';renderSlotInto(n,'body',body);wrap.style.cssText='display:inline-flex;align-items:center;vertical-align:middle;';wrap.appendChild(bw);wrap.appendChild(body);break;}
+    case 'int':{const bw=document.createElement('span');bw.className='bigop';const top=document.createElement('span');top.className='bigop-limit';const symEl=document.createElement('span');symEl.className='bigop-sym';symEl.textContent='∫';const bot=document.createElement('span');bot.className='bigop-limit';renderSlotInto(n,'to',top);bw.appendChild(top);bw.appendChild(symEl);renderSlotInto(n,'from',bot);bw.appendChild(bot);const body=document.createElement('span');renderSlotInto(n,'body',body);const dEl=document.createElement('span');dEl.textContent='d';dEl.style.cssText='font-size:.75em;margin:0 1px;';const dv=document.createElement('span');renderSlotInto(n,'dv',dv);wrap.style.cssText='display:inline-flex;align-items:center;vertical-align:middle;';wrap.appendChild(bw);wrap.appendChild(body);wrap.appendChild(dEl);wrap.appendChild(dv);break;}
+    case 'lim':{const lw=document.createElement('span');lw.className='lim-wrap';const sym=document.createElement('span');sym.className='lim-sym';sym.textContent='lím';const sub=document.createElement('span');sub.className='lim-sub';const vEl=document.createElement('span');renderSlotInto(n,'var',vEl);const arr=document.createElement('span');arr.textContent='→';arr.style.fontSize='.85em';const toEl=document.createElement('span');renderSlotInto(n,'to',toEl);sub.appendChild(vEl);sub.appendChild(arr);sub.appendChild(toEl);lw.appendChild(sym);lw.appendChild(sub);const body=document.createElement('span');renderSlotInto(n,'body',body);wrap.style.cssText='display:inline-flex;align-items:center;vertical-align:middle;';wrap.appendChild(lw);wrap.appendChild(body);break;}
+    case 'ddx':case 'pdx':{const s=n.type==='pdx'?'∂':'d';const f=document.createElement('span');f.className='frac';const num=document.createElement('span');num.className='frac-num';const ds1=document.createElement('span');ds1.textContent=s;ds1.style.marginRight='2px';num.appendChild(ds1);const fxEl=document.createElement('span');renderSlotInto(n,'fx',fxEl);num.appendChild(fxEl);const den=document.createElement('span');den.className='frac-den';const ds2=document.createElement('span');ds2.textContent=s;ds2.style.marginRight='2px';den.appendChild(ds2);const vEl=document.createElement('span');renderSlotInto(n,'v',vEl);den.appendChild(vEl);f.appendChild(num);f.appendChild(den);wrap.appendChild(f);break;}
+    case 'vec':{const vw=document.createElement('span');vw.className='over-wrap';const arr=document.createElement('span');arr.className='over-top';arr.textContent='→';const body=document.createElement('span');renderSlotInto(n,'body',body);vw.appendChild(arr);vw.appendChild(body);wrap.appendChild(vw);break;}
+    case 'bar':{const bw=document.createElement('span');bw.className='over-wrap';const bar=document.createElement('span');bar.className='over-bar';const body=document.createElement('span');renderSlotInto(n,'body',body);bw.appendChild(bar);bw.appendChild(body);wrap.appendChild(bw);break;}
+    case 'binom':{const bw=document.createElement('span');bw.style.cssText='display:inline-flex;align-items:center;vertical-align:middle;';const lp=document.createElement('span');lp.textContent='(';lp.style.fontSize='1.5em';const rp=document.createElement('span');rp.textContent=')';rp.style.fontSize='1.5em';const inner=document.createElement('span');inner.className='frac';const nEl=document.createElement('span');nEl.className='frac-num';nEl.style.borderBottom='none';renderSlotInto(n,'n',nEl);const kEl=document.createElement('span');kEl.className='frac-den';renderSlotInto(n,'k',kEl);inner.appendChild(nEl);inner.appendChild(kEl);bw.appendChild(lp);bw.appendChild(inner);bw.appendChild(rp);wrap.appendChild(bw);break;}
+    case 'mat':{const mw=document.createElement('span');mw.className='mat-wrap';const lp=document.createElement('span');lp.className='mat-paren';lp.textContent='(';const rp=document.createElement('span');rp.className='mat-paren';rp.textContent=')';const grid=document.createElement('span');grid.className='mat-grid';grid.style.gridTemplateColumns=`repeat(${n.cols},auto)`;for(let r=0;r<n.rows;r++)for(let c=0;c<n.cols;c++){const cell=document.createElement('span');renderSlotInto(n,`r${r}c${c}`,cell);grid.appendChild(cell);}mw.appendChild(lp);mw.appendChild(grid);mw.appendChild(rp);wrap.appendChild(mw);break;}
+  }
+  wrap.addEventListener('click',e=>{e.stopPropagation();const rect=wrap.getBoundingClientRect();const mid=(rect.left+rect.right)/2;cursor.seq=parentSeq;cursor.pos=e.clientX<mid?idx:idx+1;rerender();});
+  return wrap;
+}
+function isInSeq(t,s){if(t===s)return true;for(const it of s){if(it.kind==='node'){for(const n of it.slotOrder){if(isInSeq(t,it.slots[n].seq))return true;}}}return false;}
+function renderSlotInto(n,slotName,container){
+  const slot=n.slots[slotName];const seq=slot.seq;const isCur=(cursor.seq===seq);const isEmpty=seq.length===0;
+  const slotEl=document.createElement('span');slotEl.className='slot'+(isCur?' slot-active':'');
+  if(isEmpty&&!isCur){const hint=document.createElement('span');hint.className='slot-hint';hint.textContent=slot.hint;slotEl.appendChild(hint);}
+  else{const inner=document.createElement('span');inner.className='slot-inner';renderSeq(seq,inner,isCur,isCur?cursor.pos:0);slotEl.appendChild(inner);}
+  slotEl.addEventListener('click',e=>{e.stopPropagation();cursor.seq=seq;cursor.pos=seq.length;rerender();});
+  container.appendChild(slotEl);
+}
+function updateOutput(){
+  const tex=seqTex(root);
+  document.getElementById('latexOut').textContent=tex||'—';
+  const ro=document.getElementById('renderOut');
+  if(tex.trim()){try{katex.render(tex,ro,{throwOnError:false,displayMode:true});}catch(e){ro.textContent=tex;}}else ro.innerHTML='';
+}
+
+canvas.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){moveRight();rerender();e.preventDefault();return;}
+  if(e.key==='ArrowLeft'){moveLeft();rerender();e.preventDefault();return;}
+  if(e.key==='Backspace'){backspace();e.preventDefault();return;}
+  if(e.key==='Escape'){cursor.seq=root;cursor.pos=root.length;rerender();return;}
+  if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){insert(atom(e.key,e.key));e.preventDefault();}
+});
+canvas.addEventListener('click',e=>{if(e.target===canvas){cursor.seq=root;cursor.pos=root.length;rerender();}canvas.focus();});
+
+// Symbol categories
+const cats=[
+  {label:'Básico',syms:[
+    {p:'a/b',l:'fracción',f:mkFrac},{p:'x²',l:'potencia',f:mkPow},{p:'x₀',l:'subíndice',f:mkSub},
+    {p:'√x',l:'raíz cuad.',f:mkSqrt},{p:'ⁿ√x',l:'raíz n',f:mkNrt},{p:'|x|',l:'valor abs.',f:mkAbs},
+    {p:'(x)',l:'paréntesis',f:mkParen},{p:'±',l:'\\pm',f:()=>atom('±','\\pm ')},
+    {p:'×',l:'\\times',f:()=>atom('×','\\times ')},{p:'÷',l:'\\div',f:()=>atom('÷','\\div ')},
+    {p:'·',l:'\\cdot',f:()=>atom('·','\\cdot ')},{p:'=',l:'=',f:()=>atom('=','=')},
+    {p:'≠',l:'\\neq',f:()=>atom('≠','\\neq ')},{p:'≤',l:'\\leq',f:()=>atom('≤','\\leq ')},
+    {p:'≥',l:'\\geq',f:()=>atom('≥','\\geq ')},{p:'∞',l:'\\infty',f:()=>atom('∞','\\infty')},
+    {p:'≈',l:'\\approx',f:()=>atom('≈','\\approx ')},{p:'…',l:'\\cdots',f:()=>atom('…','\\cdots')},
+  ]},
+  {label:'Cálculo',syms:[
+    {p:'∫',l:'integral',f:mkInt},{p:'∑',l:'sumatoria',f:mkSum},{p:'∏',l:'productoria',f:mkProd},
+    {p:'lím',l:'límite',f:mkLim},{p:'d/dx',l:'derivada',f:mkDdx},{p:'∂/∂x',l:'parcial',f:mkPdx},
+    {p:'∇',l:'\\nabla',f:()=>atom('∇','\\nabla ')},{p:'Δ',l:'\\Delta',f:()=>atom('Δ','\\Delta ')},
+    {p:'→',l:'\\to',f:()=>atom('→','\\to ')},{p:'dx',l:'diferencial',f:()=>atom('dx','\\,dx')},
+  ]},
+  {label:'Griegas',syms:[['α','\\alpha'],['β','\\beta'],['γ','\\gamma'],['δ','\\delta'],['ε','\\varepsilon'],['θ','\\theta'],['λ','\\lambda'],['μ','\\mu'],['π','\\pi'],['ρ','\\rho'],['σ','\\sigma'],['τ','\\tau'],['φ','\\phi'],['ψ','\\psi'],['ω','\\omega'],['Γ','\\Gamma'],['Δ','\\Delta'],['Λ','\\Lambda'],['Π','\\Pi'],['Σ','\\Sigma'],['Φ','\\Phi'],['Ψ','\\Psi'],['Ω','\\Omega']].map(([s,t])=>({p:s,l:t,f:()=>atom(s,t+' ')}))},
+  {label:'Trig.',syms:[['sin','\\sin'],['cos','\\cos'],['tan','\\tan'],['arcsin','\\arcsin'],['arccos','\\arccos'],['arctan','\\arctan'],['sinh','\\sinh'],['cosh','\\cosh'],['tanh','\\tanh'],['csc','\\csc'],['sec','\\sec'],['cot','\\cot'],['log','\\log'],['ln','\\ln'],['exp','\\exp']].map(([s,t])=>({p:s,l:t,f:()=>atom(s,' '+t+' ')}))},
+  {label:'Conjuntos',syms:[['∈','\\in'],['∉','\\notin'],['⊂','\\subset'],['⊆','\\subseteq'],['∪','\\cup'],['∩','\\cap'],['∅','\\emptyset'],['ℕ','\\mathbb{N}'],['ℤ','\\mathbb{Z}'],['ℚ','\\mathbb{Q}'],['ℝ','\\mathbb{R}'],['ℂ','\\mathbb{C}'],['∀','\\forall'],['∃','\\exists'],['¬','\\neg'],['∧','\\land'],['∨','\\lor']].map(([s,t])=>({p:s,l:t,f:()=>atom(s,' '+t+' ')}))},
+  {label:'Álgebra',syms:[{p:'(n k)',l:'binomio',f:mkBinom},{p:'→v',l:'vector',f:mkVec},{p:'x̄',l:'media',f:mkBar},{p:'!',l:'factorial',f:()=>atom('!','!')},{p:'n!',l:'n!',f:()=>atom('n!','n!')},{p:'≡',l:'\\equiv',f:()=>atom('≡','\\equiv ')},{p:'∝',l:'\\propto',f:()=>atom('∝','\\propto ')}]},
+  {label:'Matrices',syms:[{p:'2×2',l:'matriz 2×2',f:()=>mkMat(2,2)},{p:'2×3',l:'matriz 2×3',f:()=>mkMat(2,3)},{p:'3×3',l:'matriz 3×3',f:()=>mkMat(3,3)},{p:'1×3',l:'vector fila',f:()=>mkMat(1,3)},{p:'3×1',l:'vector col.',f:()=>mkMat(3,1)}]},
+  {label:'Números',syms:['0','1','2','3','4','5','6','7','8','9','.','x','y','z','n','t','a','b','c','i','e'].map(s=>({p:s,l:s,f:()=>atom(s,s)}))},
+];
+const tabsEl=document.getElementById('tabsEl');
+const panelsEl=document.getElementById('panelsEl');
+cats.forEach((cat,i)=>{
+  const tab=document.createElement('button');tab.className='tab'+(i===0?' active':'');tab.textContent=cat.label;
+  tab.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));tab.classList.add('active');panelsEl.children[i].classList.add('active');});
+  tabsEl.appendChild(tab);
+  const panel=document.createElement('div');panel.className='panel'+(i===0?' active':'');
+  cat.syms.forEach(s=>{const btn=document.createElement('button');btn.className='sym';btn.innerHTML=`<span class="sym-p">${s.p}</span><span class="sym-l">${s.l}</span>`;btn.addEventListener('click',()=>{insert(s.f());canvas.focus();});panel.appendChild(btn);});
+  panelsEl.appendChild(panel);
+});
+document.getElementById('btnUndo').addEventListener('click',()=>{undo();canvas.focus();});
+document.getElementById('btnClear').addEventListener('click',()=>{clearEditor();canvas.focus();});
+
+// ═══════════════════════════════════════════════════════════
+//  SIDEBAR RESIZE
+// ═══════════════════════════════════════════════════════════
+const resizeHandle=document.getElementById('resizeHandle');
+const sidebar=document.getElementById('sidebar');
+let resizing=false,resStartX=0,resStartW=0;
+resizeHandle.addEventListener('mousedown',e=>{resizing=true;resStartX=e.clientX;resStartW=sidebar.offsetWidth;resizeHandle.classList.add('resizing');document.body.style.cssText='cursor:col-resize;user-select:none;';});
+document.addEventListener('mousemove',e=>{if(!resizing)return;sidebar.style.width=Math.max(200,Math.min(500,resStartW+(e.clientX-resStartX)))+'px';});
+document.addEventListener('mouseup',()=>{if(!resizing)return;resizing=false;resizeHandle.classList.remove('resizing');document.body.style.cssText='';});
+
+// ═══════════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════════
+rerender();
+initData();
+</script>
+</body>
+</html>
